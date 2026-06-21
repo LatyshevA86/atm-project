@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Результат снятия</title>
+    <style>
+        body { font-family: sans-serif; max-width: 480px; margin: 40px auto; }
+        table { border-collapse: collapse; width: 100%; }
+        td, th { border: 1px solid #ccc; padding: 8px; }
+    </style>
+</head>
+<body>
+<h1>Выдача успешна</h1>
+<p>Сумма: <strong th:text="${result.amount}"></strong> RUB</p>
+<p>Остаток на счёте: <strong th:text="${result.accountBalance}"></strong> RUB</p>
+<h2>Выданные купюры</h2>
+<table>
+    <tr><th>Номинал</th><th>Количество</th></tr>
+    <tr th:each="entry : ${result.banknotes}">
+        <td th:text="${entry.key}"></td>
+        <td th:text="${entry.value}"></td>
+    </tr>
+</table>
+<p><a th:href="@{/}">На главную</a></p>
+</body>
+</html>

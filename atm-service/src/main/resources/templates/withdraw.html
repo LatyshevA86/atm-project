@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Снятие</title>
+    <style>
+        body { font-family: sans-serif; max-width: 420px; margin: 40px auto; }
+        input { width: 100%; padding: 8px; margin: 8px 0; box-sizing: border-box; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+<h1>Снятие наличных</h1>
+<p>Баланс счёта: <span th:text="${account.balance}"></span> RUB</p>
+<p class="error" th:if="${error}" th:text="${error}"></p>
+<form th:action="@{/withdraw}" method="post">
+    <label>Сумма</label>
+    <input type="number" name="amount" min="50" step="50" required>
+    <button type="submit">Снять</button>
+</form>
+<p><a th:href="@{/}">Назад</a></p>
+</body>
+</html>

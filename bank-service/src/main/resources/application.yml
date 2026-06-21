@@ -1,0 +1,15 @@
+server:
+  port: 8083
+
+bank:
+  internal-token: ${BANK_INTERNAL_TOKEN:dev-internal-token}
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5430/atm_ms_db?currentSchema=bank
+    username: usr
+    password: pwd
+  flyway:
+    enabled: true
+    schemas: bank
+    default-schema: bank

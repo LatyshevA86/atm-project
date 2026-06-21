@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Внесение</title>
+    <style>
+        body { font-family: sans-serif; max-width: 480px; margin: 40px auto; }
+        input { width: 80px; padding: 6px; }
+        table { border-collapse: collapse; width: 100%; }
+        td, th { border: 1px solid #ccc; padding: 8px; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+<h1>Внесение наличных</h1>
+<p>Баланс счёта: <span th:text="${account.balance}"></span> RUB</p>
+<p class="error" th:if="${error}" th:text="${error}"></p>
+<form th:action="@{/deposit}" method="post">
+    <table>
+        <tr><th>Номинал</th><th>Количество</th></tr>
+        <tr th:each="denom : ${denominations}">
+            <td th:text="${denom.value}"></td>
+            <td>
+                <input type="number" th:name="${'denom_' + denom.value}" min="0" value="0">
+            </td>
+        </tr>
+    </table>
+    <p><button type="submit">Внести</button></p>
+</form>
+<p><a th:href="@{/}">Назад</a></p>
+</body>
+</html>

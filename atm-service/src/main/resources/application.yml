@@ -1,0 +1,24 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5430/atm_ms_db?currentSchema=atm
+    username: usr
+    password: pwd
+  flyway:
+    enabled: true
+    schemas: atm
+    default-schema: atm
+  thymeleaf:
+    cache: false
+
+auth:
+  url: http://localhost:8081
+
+routing:
+  url: http://localhost:8082
+
+jwt:
+  secret: ${JWT_SECRET:change-me-in-production-min-32-chars}
+  access-token-ttl: 1h

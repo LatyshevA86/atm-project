@@ -1,0 +1,116 @@
+package ru.otus.bank.service;
+
+import java.time.OffsetDateTime;
+import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import ru.otus.bank.model.Account;
+import ru.otus.bank.model.Transaction;
+import ru.otus.bank.repository.AccountRepository;
+import ru.otus.bank.repository.TransactionRepository;
+import ru.otus.common.dto.AccountDto;
+import ru.otus.common.dto.OperationRequest;
+import ru.otus.common.dto.OperationResponse;
+import ru.otus.common.dto.TransactionDto;
+
+@Service
+public class AccountService {
+
+    private static final String DEBIT = "DEBIT";
+    private static final String CREDIT = "CREDIT";
+
+    private final AccountRepository accountRepository;
+    private final TransactionRepository transactionRepository;
+
+    public AccountService(AccountRepository accountRepository, TransactionRepository transactionRepository) {
+        this.accountRepository = accountRepository;
+        this.transactionRepository = transactionRepository;
+    }
+
+    public AccountDto getAccount(Long id) {
+        return toDto(findAccount(id));
+    }
+
+    public AccountDto getAccountByUserId(Long userId) {
+        return accountRepository
+                .findByUserId(userId)
+                .map(this::toDto)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found"));
+    }
+
+    @Transactional
+    public OperationResponse debit(Long accountId, OperationRequest request) {
+        Account account = findAccount(accountId);
+        if (request.amount() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Amount must be positive");
+        }
+        if (account.getBalance() < request.amount()) {
+            return new OperationResponse(false, account.getBalance(), "Insufficient funds");
+        }
+        account.setBalance(account.getBalance() - request.amount());
+        accountRepository.save(account);
+        saveTransaction(accountId, DEBIT, request.amount());
+        return new OperationResponse(true, account.getBalance(), "Debit successful");
+    }
+
+    @Transactional
+    public OperationResponse credit(Long accountId, OperationRequest request) {
+        Account account = findAccount(accountId);
+        if (request.amount() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Amount must be positive");
+        }
+        account.setBalance(account.getBalance() + request.amount());
+        accountRepository.save(account);
+        saveTransaction(accountId, CREDIT, request.amount());
+        return new OperationResponse(true, account.getBalance(), "Credit successful");
+    }
+
+    public List<TransactionDto> getTransactions(Long accountId) {
+        findAccount(accountId);
+        return transactionRepository.findByAccountIdOrderByCreatedAtDesc(accountId).stream()
+                .map(this::toDto)
+                .toList();
+    }
+
+    @Transactional
+    public AccountDto createAccount(Long userId) {
+        if (accountRepository.findByUserId(userId).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Account already exists");
+        }
+        Account account = new Account();
+        account.setUserId(userId);
+        account.setBalance(0);
+        account.setCurrency("RUB");
+        return toDto(accountRepository.save(account));
+    }
+
+    private Account findAccount(Long accountId) {
+        return accountRepository
+                .findById(accountId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found"));
+    }
+
+    private void saveTransaction(Long accountId, String type, long amount) {
+        Transaction transaction = new Transaction();
+        transaction.setAccountId(accountId);
+        transaction.setType(type);
+        transaction.setAmount(amount);
+        transaction.setCreatedAt(OffsetDateTime.now());
+        transactionRepository.save(transaction);
+    }
+
+    private AccountDto toDto(Account account) {
+        return new AccountDto(account.getId(), account.getUserId(), account.getBalance(), account.getCurrency());
+    }
+
+    private TransactionDto toDto(Transaction transaction) {
+        return new TransactionDto(
+                transaction.getId(),
+                transaction.getAccountId(),
+                transaction.getType(),
+                transaction.getAmount(),
+                transaction.getCreatedAt().toString());
+    }
+}

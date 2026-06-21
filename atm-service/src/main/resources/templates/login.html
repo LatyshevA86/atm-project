@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Банкомат — вход</title>
+    <style>
+        body { font-family: sans-serif; max-width: 420px; margin: 40px auto; }
+        input { width: 100%; padding: 8px; margin: 8px 0; box-sizing: border-box; }
+        button { padding: 10px 20px; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+<h1>Банкомат</h1>
+<p class="error" th:if="${param.error}">Неверное имя пользователя или пароль</p>
+<p th:if="${param.logout}">Вы вышли из системы</p>
+<form th:action="@{/login}" method="post">
+    <label>Имя пользователя</label>
+    <input type="text" name="username" required>
+    <label>Пароль</label>
+    <input type="password" name="password" required>
+    <button type="submit">Войти</button>
+</form>
+<p>Тестовый пользователь: <code>user</code> / <code>password</code></p>
+<p><a href="http://localhost:8081/register">Регистрация (auth-service)</a></p>
+</body>
+</html>
