@@ -35,6 +35,15 @@ subprojects {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
+    val lombok: String by project
+
+    dependencies {
+        "compileOnly"("org.projectlombok:lombok:$lombok")
+        "annotationProcessor"("org.projectlombok:lombok:$lombok")
+        "testCompileOnly"("org.projectlombok:lombok:$lombok")
+        "testAnnotationProcessor"("org.projectlombok:lombok:$lombok")
+    }
+
     tasks.withType<JavaCompile> {
         options.encoding = "UTF-8"
         options.compilerArgs.addAll(listOf("-parameters", "-Xlint:all,-serial,-processing"))

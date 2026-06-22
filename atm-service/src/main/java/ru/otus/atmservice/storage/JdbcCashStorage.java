@@ -70,11 +70,10 @@ public class JdbcCashStorage implements CashStorage {
     }
 
     private void saveCount(Denomination denomination, int count) {
-        CashCell cell = cashCellRepository.findById(denomination.getValue()).orElseGet(() -> {
-            CashCell newCell = new CashCell();
-            newCell.setDenomination(denomination.getValue());
-            return newCell;
-        });
+        CashCell cell = cashCellRepository.findById(denomination.getValue())
+            .orElseGet(() -> CashCell.builder()
+                .denomination(denomination.getValue())
+                .build());
         cell.setCount(count);
         cashCellRepository.save(cell);
         cache.put(denomination, count);

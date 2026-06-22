@@ -5,6 +5,7 @@ import java.time.Instant;
 import java.util.UUID;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -18,16 +19,18 @@ import org.springframework.stereotype.Service;
 import ru.otus.security.AuthenticatedUser;
 
 @Service
+@RequiredArgsConstructor
 public class JwtService {
 
     public static final String USER_ID_CLAIM = "userId";
 
-    private final JwtEncoder jwtEncoder;
-    private final JwtDecoder jwtDecoder;
     private final JwtProperties jwtProperties;
 
-    public JwtService(JwtProperties jwtProperties) {
-        this.jwtProperties = jwtProperties;
+    private JwtEncoder jwtEncoder;
+    private JwtDecoder jwtDecoder;
+
+    @jakarta.annotation.PostConstruct
+    void init() {
         SecretKey secretKey = secretKey(jwtProperties.getSecret());
         this.jwtEncoder = new NimbusJwtEncoder(new com.nimbusds.jose.jwk.source.ImmutableSecret<>(secretKey));
         this.jwtDecoder = NimbusJwtDecoder.withSecretKey(secretKey)
@@ -61,7 +64,10 @@ public class JwtService {
         if (userId == null || username == null) {
             throw new IllegalArgumentException("Invalid JWT claims");
         }
-        return new AuthenticatedUser(userId, username);
+        return AuthenticatedUser.builder()
+                .id(userId)
+                .username(username)
+                .build();
     }
 
     private static SecretKey secretKey(String secret) {

@@ -1,3 +1,11 @@
 package ru.otus.security;
 
-public record AuthenticatedUser(Long id, String username) {}
+import lombok.Builder;
+
+@Builder
+public record AuthenticatedUser(
+
+    Long id,
+    String username
+) {
+}

@@ -1,5 +1,6 @@
 package ru.otus.auth.service;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -12,23 +13,13 @@ import ru.otus.security.AuthenticatedUser;
 import ru.otus.security.jwt.JwtService;
 
 @Service
+@RequiredArgsConstructor
 public class TokenService {
 
     private final UserDetailsService userDetailsService;
     private final PasswordEncoder passwordEncoder;
     private final UserService userService;
     private final JwtService jwtService;
-
-    public TokenService(
-            UserDetailsService userDetailsService,
-            PasswordEncoder passwordEncoder,
-            UserService userService,
-            JwtService jwtService) {
-        this.userDetailsService = userDetailsService;
-        this.passwordEncoder = passwordEncoder;
-        this.userService = userService;
-        this.jwtService = jwtService;
-    }
 
     public TokenResponse issueToken(TokenRequest request) {
         UserDetails userDetails;
@@ -41,7 +32,13 @@ public class TokenService {
             throw new BadCredentialsException("Invalid credentials");
         }
         UserDto user = userService.getUserByUsername(request.username());
-        String accessToken = jwtService.generateToken(new AuthenticatedUser(user.id(), user.username()));
-        return new TokenResponse(accessToken, jwtService.getAccessTokenTtlSeconds());
+        String accessToken = jwtService.generateToken(AuthenticatedUser.builder()
+                .id(user.id())
+                .username(user.username())
+                .build());
+        return TokenResponse.builder()
+                .accessToken(accessToken)
+                .expiresIn(jwtService.getAccessTokenTtlSeconds())
+                .build();
     }
 }

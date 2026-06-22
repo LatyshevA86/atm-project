@@ -2,6 +2,7 @@ package ru.otus.bank.service;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +17,7 @@ import ru.otus.common.dto.OperationResponse;
 import ru.otus.common.dto.TransactionDto;
 
 @Service
+@RequiredArgsConstructor
 public class AccountService {
 
     private static final String DEBIT = "DEBIT";
@@ -23,11 +25,6 @@ public class AccountService {
 
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
-
-    public AccountService(AccountRepository accountRepository, TransactionRepository transactionRepository) {
-        this.accountRepository = accountRepository;
-        this.transactionRepository = transactionRepository;
-    }
 
     public AccountDto getAccount(Long id) {
         return toDto(findAccount(id));
@@ -47,12 +44,20 @@ public class AccountService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Amount must be positive");
         }
         if (account.getBalance() < request.amount()) {
-            return new OperationResponse(false, account.getBalance(), "Insufficient funds");
+            return OperationResponse.builder()
+                    .success(false)
+                    .balance(account.getBalance())
+                    .message("Insufficient funds")
+                    .build();
         }
         account.setBalance(account.getBalance() - request.amount());
         accountRepository.save(account);
         saveTransaction(accountId, DEBIT, request.amount());
-        return new OperationResponse(true, account.getBalance(), "Debit successful");
+        return OperationResponse.builder()
+                .success(true)
+                .balance(account.getBalance())
+                .message("Debit successful")
+                .build();
     }
 
     @Transactional
@@ -64,7 +69,11 @@ public class AccountService {
         account.setBalance(account.getBalance() + request.amount());
         accountRepository.save(account);
         saveTransaction(accountId, CREDIT, request.amount());
-        return new OperationResponse(true, account.getBalance(), "Credit successful");
+        return OperationResponse.builder()
+                .success(true)
+                .balance(account.getBalance())
+                .message("Credit successful")
+                .build();
     }
 
     public List<TransactionDto> getTransactions(Long accountId) {
@@ -79,10 +88,11 @@ public class AccountService {
         if (accountRepository.findByUserId(userId).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Account already exists");
         }
-        Account account = new Account();
-        account.setUserId(userId);
-        account.setBalance(0);
-        account.setCurrency("RUB");
+        Account account = Account.builder()
+                .userId(userId)
+                .balance(0)
+                .currency("RUB")
+                .build();
         return toDto(accountRepository.save(account));
     }
 
@@ -93,24 +103,31 @@ public class AccountService {
     }
 
     private void saveTransaction(Long accountId, String type, long amount) {
-        Transaction transaction = new Transaction();
-        transaction.setAccountId(accountId);
-        transaction.setType(type);
-        transaction.setAmount(amount);
-        transaction.setCreatedAt(OffsetDateTime.now());
+        Transaction transaction = Transaction.builder()
+                .accountId(accountId)
+                .type(type)
+                .amount(amount)
+                .createdAt(OffsetDateTime.now())
+                .build();
         transactionRepository.save(transaction);
     }
 
     private AccountDto toDto(Account account) {
-        return new AccountDto(account.getId(), account.getUserId(), account.getBalance(), account.getCurrency());
+        return AccountDto.builder()
+                .id(account.getId())
+                .userId(account.getUserId())
+                .balance(account.getBalance())
+                .currency(account.getCurrency())
+                .build();
     }
 
     private TransactionDto toDto(Transaction transaction) {
-        return new TransactionDto(
-                transaction.getId(),
-                transaction.getAccountId(),
-                transaction.getType(),
-                transaction.getAmount(),
-                transaction.getCreatedAt().toString());
+        return TransactionDto.builder()
+                .id(transaction.getId())
+                .accountId(transaction.getAccountId())
+                .type(transaction.getType())
+                .amount(transaction.getAmount())
+                .createdAt(transaction.getCreatedAt().toString())
+                .build();
     }
 }

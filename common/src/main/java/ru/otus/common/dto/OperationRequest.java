@@ -1,3 +1,11 @@
 package ru.otus.common.dto;
 
-public record OperationRequest(Long accountId, long amount) {}
+import lombok.Builder;
+
+@Builder
+public record OperationRequest(
+
+    Long accountId,
+    long amount
+) {
+}

@@ -33,7 +33,10 @@ public class LoginController {
     @PostMapping("/register")
     public String register(@RequestParam String username, @RequestParam String password, Model model) {
         try {
-            userService.register(new RegisterRequest(username, password));
+            userService.register(RegisterRequest.builder()
+                    .username(username)
+                    .password(password)
+                    .build());
             return "redirect:/login?registered";
         } catch (Exception ex) {
             model.addAttribute("error", ex.getMessage());

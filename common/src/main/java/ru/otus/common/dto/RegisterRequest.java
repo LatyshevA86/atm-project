@@ -1,3 +1,11 @@
 package ru.otus.common.dto;
 
-public record RegisterRequest(String username, String password) {}
+import lombok.Builder;
+
+@Builder
+public record RegisterRequest(
+
+    String username,
+    String password
+) {
+}

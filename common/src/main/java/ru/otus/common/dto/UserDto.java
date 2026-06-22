@@ -1,3 +1,11 @@
 package ru.otus.common.dto;
 
-public record UserDto(Long id, String username) {}
+import lombok.Builder;
+
+@Builder
+public record UserDto(
+
+    Long id,
+    String username
+) {
+}

@@ -6,6 +6,7 @@ import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.otus.atm.ATM;
@@ -20,6 +21,7 @@ import ru.otus.common.dto.OperationResponse;
 import ru.otus.common.dto.WithdrawResult;
 
 @Service
+@RequiredArgsConstructor
 public class AtmBusinessService {
 
     private final ATM atm;
@@ -27,19 +29,6 @@ public class AtmBusinessService {
     private final RoutingClient routingClient;
     private final AtmOperationRepository operationRepository;
     private final ObjectMapper objectMapper;
-
-    public AtmBusinessService(
-            ATM atm,
-            JdbcCashStorage cashStorage,
-            RoutingClient routingClient,
-            AtmOperationRepository operationRepository,
-            ObjectMapper objectMapper) {
-        this.atm = atm;
-        this.cashStorage = cashStorage;
-        this.routingClient = routingClient;
-        this.operationRepository = operationRepository;
-        this.objectMapper = objectMapper;
-    }
 
     public AccountDto getAccount() {
         return routingClient.getMyAccount();
@@ -63,7 +52,11 @@ public class AtmBusinessService {
             throw new ATMException(response.message());
         }
         saveOperation(account.id(), "WITHDRAW", amount, banknotes);
-        return new WithdrawResult(amount, response.balance(), toIntegerMap(banknotes));
+        return WithdrawResult.builder()
+                .amount(amount)
+                .accountBalance(response.balance())
+                .banknotes(toIntegerMap(banknotes))
+                .build();
     }
 
     @Transactional
@@ -85,12 +78,13 @@ public class AtmBusinessService {
     }
 
     private void saveOperation(Long accountId, String type, long amount, Map<Denomination, Integer> banknotes) {
-        AtmOperation operation = new AtmOperation();
-        operation.setAccountId(accountId);
-        operation.setType(type);
-        operation.setAmount(amount);
-        operation.setBanknotes(toJson(banknotes));
-        operation.setCreatedAt(OffsetDateTime.now());
+        AtmOperation operation = AtmOperation.builder()
+                .accountId(accountId)
+                .type(type)
+                .amount(amount)
+                .banknotes(toJson(banknotes))
+                .createdAt(OffsetDateTime.now())
+                .build();
         operationRepository.save(operation);
     }
 

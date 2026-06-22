@@ -1,5 +1,6 @@
 package ru.otus.routing.api;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,13 +18,10 @@ import ru.otus.security.AuthenticatedUser;
 
 @RestController
 @RequestMapping("/api")
+@RequiredArgsConstructor
 public class OperationsController {
 
     private final BankClient bankClient;
-
-    public OperationsController(BankClient bankClient) {
-        this.bankClient = bankClient;
-    }
 
     @GetMapping("/accounts/me")
     public AccountDto getMyAccount(@AuthenticationPrincipal AuthenticatedUser user) {

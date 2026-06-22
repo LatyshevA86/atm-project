@@ -1,8 +1,18 @@
 package ru.otus.atmservice.model;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Table;
 
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(schema = "atm", name = "cash_cells")
 public class CashCell {
 
@@ -10,20 +20,4 @@ public class CashCell {
     private Integer denomination;
 
     private int count;
-
-    public Integer getDenomination() {
-        return denomination;
-    }
-
-    public void setDenomination(Integer denomination) {
-        this.denomination = denomination;
-    }
-
-    public int getCount() {
-        return count;
-    }
-
-    public void setCount(int count) {
-        this.count = count;
-    }
 }

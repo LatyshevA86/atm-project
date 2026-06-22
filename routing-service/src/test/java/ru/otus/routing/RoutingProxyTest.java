@@ -85,7 +85,10 @@ class RoutingProxyTest {
     }
 
     private String bearerToken() {
-        String token = jwtService.generateToken(new AuthenticatedUser(1L, "user"));
+        String token = jwtService.generateToken(AuthenticatedUser.builder()
+                .id(1L)
+                .username("user")
+                .build());
         return "Bearer " + token;
     }
 }

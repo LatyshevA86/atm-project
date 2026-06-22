@@ -36,7 +36,10 @@ public class AuthServiceAuthenticationProvider implements AuthenticationProvider
             TokenResponse tokenResponse = authRestClient
                     .post()
                     .uri("/api/auth/token")
-                    .body(new TokenRequest(username, password))
+                    .body(TokenRequest.builder()
+                            .username(username)
+                            .password(password)
+                            .build())
                     .retrieve()
                     .body(TokenResponse.class);
 

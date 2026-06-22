@@ -1,5 +1,6 @@
 package ru.otus.auth.service;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -13,15 +14,11 @@ import ru.otus.common.dto.RegisterRequest;
 import ru.otus.common.dto.UserDto;
 
 @Service
+@RequiredArgsConstructor
 public class UserService implements UserDetailsService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-    }
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -40,7 +37,10 @@ public class UserService implements UserDetailsService {
     public UserDto getUserByUsername(String username) {
         return userRepository
                 .findByUsername(username)
-                .map(user -> new UserDto(user.getId(), user.getUsername()))
+                .map(user -> UserDto.builder()
+                        .id(user.getId())
+                        .username(user.getUsername())
+                        .build())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
     }
 
@@ -48,11 +48,15 @@ public class UserService implements UserDetailsService {
         if (userRepository.existsByUsername(request.username())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
         }
-        User user = new User();
-        user.setUsername(request.username());
-        user.setPasswordHash(passwordEncoder.encode(request.password()));
-        user.setEnabled(true);
+        User user = User.builder()
+                .username(request.username())
+                .passwordHash(passwordEncoder.encode(request.password()))
+                .enabled(true)
+                .build();
         User saved = userRepository.save(user);
-        return new UserDto(saved.getId(), saved.getUsername());
+        return UserDto.builder()
+                .id(saved.getId())
+                .username(saved.getUsername())
+                .build();
     }
 }

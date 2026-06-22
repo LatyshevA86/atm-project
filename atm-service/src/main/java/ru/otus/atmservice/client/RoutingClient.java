@@ -34,7 +34,10 @@ public class RoutingClient {
                 .post()
                 .uri("/api/operations/withdraw")
                 .header(HttpHeaders.AUTHORIZATION, currentBearerAuth())
-                .body(new OperationRequest(accountId, amount))
+                .body(OperationRequest.builder()
+                        .accountId(accountId)
+                        .amount(amount)
+                        .build())
                 .retrieve()
                 .body(OperationResponse.class);
     }
@@ -44,7 +47,10 @@ public class RoutingClient {
                 .post()
                 .uri("/api/operations/deposit")
                 .header(HttpHeaders.AUTHORIZATION, currentBearerAuth())
-                .body(new OperationRequest(accountId, amount))
+                .body(OperationRequest.builder()
+                        .accountId(accountId)
+                        .amount(amount)
+                        .build())
                 .retrieve()
                 .body(OperationResponse.class);
     }

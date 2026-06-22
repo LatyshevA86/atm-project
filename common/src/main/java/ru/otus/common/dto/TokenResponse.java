@@ -1,3 +1,11 @@
 package ru.otus.common.dto;
 
-public record TokenResponse(String accessToken, long expiresIn) {}
+import lombok.Builder;
+
+@Builder
+public record TokenResponse(
+
+    String accessToken,
+    long expiresIn
+) {
+}

@@ -28,7 +28,10 @@ public class BankClient {
         return bankRestClient
                 .post()
                 .uri("/api/accounts/{id}/debit", accountId)
-                .body(new OperationRequest(accountId, amount))
+                .body(OperationRequest.builder()
+                        .accountId(accountId)
+                        .amount(amount)
+                        .build())
                 .retrieve()
                 .body(OperationResponse.class);
     }
@@ -37,7 +40,10 @@ public class BankClient {
         return bankRestClient
                 .post()
                 .uri("/api/accounts/{id}/credit", accountId)
-                .body(new OperationRequest(accountId, amount))
+                .body(OperationRequest.builder()
+                        .accountId(accountId)
+                        .amount(amount)
+                        .build())
                 .retrieve()
                 .body(OperationResponse.class);
     }
