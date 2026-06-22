@@ -6,6 +6,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import ru.otus.atmservice.security.JwtAuthenticationToken;
 import ru.otus.common.dto.AccountDto;
 import ru.otus.common.dto.OperationRequest;
 import ru.otus.common.dto.OperationResponse;
@@ -50,6 +51,13 @@ public class RoutingClient {
 
     private String currentBearerAuth() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return "Bearer " + authentication.getCredentials().toString();
+        if (!(authentication instanceof JwtAuthenticationToken jwtAuth)) {
+            throw new IllegalStateException("Expected authenticated session with JWT");
+        }
+        Object credentials = jwtAuth.getCredentials();
+        if (credentials == null) {
+            throw new IllegalStateException("JWT is missing from security context");
+        }
+        return "Bearer " + credentials;
     }
 }

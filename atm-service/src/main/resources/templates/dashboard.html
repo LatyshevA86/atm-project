@@ -8,6 +8,16 @@
         table { border-collapse: collapse; width: 100%; }
         td, th { border: 1px solid #ccc; padding: 8px; text-align: left; }
         .actions a { margin-right: 16px; }
+        .actions form { display: inline; margin: 0; }
+        .actions button.link {
+            background: none;
+            border: none;
+            color: #00e;
+            cursor: pointer;
+            font: inherit;
+            padding: 0;
+            text-decoration: underline;
+        }
         .message { color: green; }
     </style>
 </head>
@@ -30,7 +40,9 @@
 <div class="actions">
     <a th:href="@{/withdraw}">Снять</a>
     <a th:href="@{/deposit}">Внести</a>
-    <a th:href="@{/logout}">Выйти</a>
+    <form th:action="@{/logout}" method="post">
+        <button type="submit" class="link">Выйти</button>
+    </form>
 </div>
 </body>
 </html>

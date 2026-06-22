@@ -45,7 +45,7 @@ public class AuthServiceAuthenticationProvider implements AuthenticationProvider
             }
 
             AuthenticatedUser user = jwtService.validateAndParse(tokenResponse.accessToken());
-            return new UsernamePasswordAuthenticationToken(
+            return new JwtAuthenticationToken(
                     user, tokenResponse.accessToken(), List.of(new SimpleGrantedAuthority("ROLE_USER")));
         } catch (HttpClientErrorException.Unauthorized ex) {
             throw new BadCredentialsException("Invalid credentials", ex);
