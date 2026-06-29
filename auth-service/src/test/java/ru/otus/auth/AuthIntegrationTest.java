@@ -18,6 +18,9 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import ru.otus.security.AuthenticatedUser;
+import ru.otus.security.constants.SecurityRole;
+import ru.otus.security.jwt.JwtService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -28,6 +31,16 @@ class AuthIntegrationTest extends PostgresContainerTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private JwtService jwtService;
+
+    @Test
+    void shouldIssueAdminTokenWithAdminRole() throws Exception {
+        String accessToken = obtainAccessToken("admin", "admin");
+        AuthenticatedUser user = jwtService.validateAndParse(accessToken);
+        assertThat(user.roles()).contains(SecurityRole.ADMIN.name());
+    }
 
     @Test
     void shouldIssueToken() throws Exception {

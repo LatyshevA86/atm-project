@@ -12,7 +12,7 @@
 <body>
 <h1>Выдача успешна</h1>
 <p>Сумма: <strong th:text="${result.amount}"></strong> RUB</p>
-<p>Остаток на счёте: <strong th:text="${result.accountBalance}"></strong> RUB</p>
+<p th:unless="${adminOperation}">Остаток на счёте: <strong th:text="${result.accountBalance}"></strong> RUB</p>
 <h2>Выданные купюры</h2>
 <table>
     <tr><th>Номинал</th><th>Количество</th></tr>

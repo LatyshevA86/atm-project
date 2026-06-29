@@ -1,6 +1,5 @@
 package ru.otus.auth.config;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -12,6 +11,14 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
+import ru.otus.auth.config.properties.ApplicationProperties;
+import ru.otus.auth.constants.WebPathConstants;
+
+import static ru.otus.auth.constants.ApiPathConstants.AUTH_BASE;
+import static ru.otus.auth.constants.ApiPathConstants.REGISTER;
+import static ru.otus.auth.constants.ApiPathConstants.TOKEN;
+import static ru.otus.auth.constants.WebPathConstants.API_ALL;
+import static ru.otus.auth.constants.WebPathConstants.LOGIN;
 
 @Configuration
 @EnableWebSecurity
@@ -25,35 +32,38 @@ public class SecurityConfig {
     @Bean
     @Order(1)
     public SecurityFilterChain apiSecurityFilterChain(HttpSecurity http) throws Exception {
-        http.securityMatcher("/api/**")
-                .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(auth -> auth.requestMatchers("/api/auth/register", "/api/auth/token")
-                        .permitAll()
-                        .anyRequest()
-                        .authenticated())
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
+        http.securityMatcher(API_ALL)
+            .csrf(AbstractHttpConfigurer::disable)
+            .authorizeHttpRequests(auth -> auth.requestMatchers(
+                    AUTH_BASE + REGISTER,
+                    AUTH_BASE + TOKEN)
+                .permitAll()
+                .anyRequest()
+                .authenticated())
+            .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
         return http.build();
     }
 
     @Bean
     @Order(2)
-    public SecurityFilterChain formSecurityFilterChain(HttpSecurity http, @Value("${atm.url}") String atmUrl)
-            throws Exception {
+    public SecurityFilterChain formSecurityFilterChain(HttpSecurity http, ApplicationProperties properties)
+        throws Exception {
+        String atmUrl = properties.integration().atm().baseUrl();
         SavedRequestAwareAuthenticationSuccessHandler successHandler =
-                new SavedRequestAwareAuthenticationSuccessHandler();
+            new SavedRequestAwareAuthenticationSuccessHandler();
         successHandler.setDefaultTargetUrl(atmUrl);
         successHandler.setAlwaysUseDefaultTargetUrl(true);
 
-        http.authorizeHttpRequests(auth -> auth.requestMatchers("/login", "/register", "/css/**")
-                        .permitAll()
-                        .anyRequest()
-                        .authenticated())
-                .formLogin(form -> form.loginPage("/login")
-                        .loginProcessingUrl("/login")
-                        .successHandler(successHandler)
-                        .permitAll())
-                .logout(logout -> logout.logoutSuccessUrl("/login?logout").permitAll())
-                .csrf(Customizer.withDefaults());
+        http.authorizeHttpRequests(auth -> auth.requestMatchers(LOGIN, WebPathConstants.REGISTER, WebPathConstants.CSS_ALL)
+                .permitAll()
+                .anyRequest()
+                .authenticated())
+            .formLogin(form -> form.loginPage(LOGIN)
+                .loginProcessingUrl(LOGIN)
+                .successHandler(successHandler)
+                .permitAll())
+            .logout(logout -> logout.logoutSuccessUrl(LOGIN + "?logout").permitAll())
+            .csrf(Customizer.withDefaults());
         return http.build();
     }
 }

@@ -11,7 +11,7 @@
 </head>
 <body>
 <h1>Снятие наличных</h1>
-<p>Баланс счёта: <span th:text="${account.balance}"></span> RUB</p>
+<p th:if="${account != null}">Баланс счёта: <span th:text="${account.balance}"></span> RUB</p>
 <p class="error" th:if="${error}" th:text="${error}"></p>
 <form th:action="@{/withdraw}" method="post">
     <label>Сумма</label>

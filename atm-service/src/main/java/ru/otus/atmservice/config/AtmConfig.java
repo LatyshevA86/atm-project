@@ -1,12 +1,12 @@
 package ru.otus.atmservice.config;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
 import ru.otus.atm.ATM;
 import ru.otus.atm.ATMImpl;
 import ru.otus.atm.strategy.MinBanknotesWithdrawStrategy;
+import ru.otus.atmservice.config.properties.ApplicationProperties;
 import ru.otus.atmservice.storage.JdbcCashStorage;
 
 @Configuration
@@ -18,12 +18,18 @@ public class AtmConfig {
     }
 
     @Bean
-    public RestClient authRestClient(@Value("${auth.url}") String authUrl) {
-        return RestClient.builder().baseUrl(authUrl).build();
+    public RestClient authRestClient(ApplicationProperties properties) {
+        String authBaseUrl = properties.integration().auth().baseUrl();
+        return RestClient.builder()
+            .baseUrl(authBaseUrl)
+            .build();
     }
 
     @Bean
-    public RestClient routingRestClient(@Value("${routing.url}") String routingUrl) {
-        return RestClient.builder().baseUrl(routingUrl).build();
+    public RestClient routingRestClient(ApplicationProperties properties) {
+        String routingBaseUrl = properties.integration().routing().baseUrl();
+        return RestClient.builder()
+            .baseUrl(routingBaseUrl)
+            .build();
     }
 }

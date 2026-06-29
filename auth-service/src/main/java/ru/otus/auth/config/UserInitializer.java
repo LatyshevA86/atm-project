@@ -7,8 +7,14 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import ru.otus.auth.enumerator.UserRole;
 import ru.otus.auth.model.User;
 import ru.otus.auth.repository.UserRepository;
+
+import static ru.otus.auth.constants.DefaultUserConstants.ADMIN_PASSWORD;
+import static ru.otus.auth.constants.DefaultUserConstants.ADMIN_USERNAME;
+import static ru.otus.auth.constants.DefaultUserConstants.USER_PASSWORD;
+import static ru.otus.auth.constants.DefaultUserConstants.USER_USERNAME;
 
 @Component
 @RequiredArgsConstructor
@@ -21,14 +27,25 @@ public class UserInitializer implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (!userRepository.existsByUsername("user")) {
+        if (!userRepository.existsByUsername(USER_USERNAME)) {
             User user = User.builder()
-                    .username("user")
-                    .passwordHash(passwordEncoder.encode("password"))
+                    .username(USER_USERNAME)
+                    .passwordHash(passwordEncoder.encode(USER_PASSWORD))
                     .enabled(true)
+                    .role(UserRole.USER)
                     .build();
             userRepository.save(user);
             log.info("Created default user: user/password");
+        }
+        if (!userRepository.existsByUsername(ADMIN_USERNAME)) {
+            User admin = User.builder()
+                    .username(ADMIN_USERNAME)
+                    .passwordHash(passwordEncoder.encode(ADMIN_PASSWORD))
+                    .enabled(true)
+                    .role(UserRole.ADMIN)
+                    .build();
+            userRepository.save(admin);
+            log.info("Created default admin: admin/admin");
         }
     }
 }

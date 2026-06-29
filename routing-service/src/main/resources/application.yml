@@ -1,10 +1,15 @@
 server:
   port: 8082
 
-bank:
-  url: http://localhost:8083
-  internal-token: ${BANK_INTERNAL_TOKEN:dev-internal-token}
-
-jwt:
-  secret: ${JWT_SECRET:change-me-in-production-min-32-chars}
-  access-token-ttl: 1h
+app:
+  security:
+    jwt:
+      secret: ${APP_SECURITY_JWT_SECRET:change-me-in-production-min-32-chars}
+      access-token-ttl: ${APP_SECURITY_JWT_ACCESS_TOKEN_TTL:PT1H}
+  integration:
+    bank:
+      base-url: ${APP_INTEGRATION_BANK_BASE_URL:http://localhost:8083}
+      account-by-user-id-url: ${APP_INTEGRATION_BANK_ACCOUNT_BY_USER_ID_URL:/api/accounts/users/{userId}}
+      account-debit-url: ${APP_INTEGRATION_BANK_ACCOUNT_DEBIT_URL:/api/accounts/{accountId}/debit}
+      account-credit-url: ${APP_INTEGRATION_BANK_ACCOUNT_CREDIT_URL:/api/accounts/{accountId}/credit}
+      internal-token: ${APP_INTEGRATION_BANK_INTERNAL_TOKEN:dev-internal-token}

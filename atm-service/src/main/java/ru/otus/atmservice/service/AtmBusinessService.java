@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.otus.atm.ATM;
 import ru.otus.atm.Denomination;
 import ru.otus.atm.exception.ATMException;
+import ru.otus.atmservice.enumerator.AtmOperationType;
 import ru.otus.atmservice.client.RoutingClient;
 import ru.otus.atmservice.model.AtmOperation;
 import ru.otus.atmservice.repository.AtmOperationRepository;
@@ -43,7 +44,16 @@ public class AtmBusinessService {
     }
 
     @Transactional
-    public WithdrawResult withdraw(long amount) {
+    public WithdrawResult withdraw(long amount, boolean admin) {
+        if (admin) {
+            Map<Denomination, Integer> banknotes = atm.withdraw(amount);
+            saveOperation(null, AtmOperationType.ADMIN_WITHDRAW, amount, banknotes);
+            return WithdrawResult.builder()
+                    .amount(amount)
+                    .accountBalance(0)
+                    .banknotes(toIntegerMap(banknotes))
+                    .build();
+        }
         AccountDto account = routingClient.getMyAccount();
         Map<Denomination, Integer> banknotes = atm.withdraw(amount);
         OperationResponse response = routingClient.withdraw(account.id(), amount);
@@ -51,7 +61,7 @@ public class AtmBusinessService {
             banknotes.forEach(atm::deposit);
             throw new ATMException(response.message());
         }
-        saveOperation(account.id(), "WITHDRAW", amount, banknotes);
+        saveOperation(account.id(), AtmOperationType.WITHDRAW, amount, banknotes);
         return WithdrawResult.builder()
                 .amount(amount)
                 .accountBalance(response.balance())
@@ -60,12 +70,21 @@ public class AtmBusinessService {
     }
 
     @Transactional
-    public OperationResponse deposit(Map<Denomination, Integer> banknotes) {
+    public OperationResponse deposit(Map<Denomination, Integer> banknotes, boolean admin) {
         long amount = banknotes.entrySet().stream()
                 .mapToLong(entry -> (long) entry.getKey().getValue() * entry.getValue())
                 .sum();
         if (amount <= 0) {
             throw new ATMException("Сумма внесения должна быть положительной");
+        }
+        if (admin) {
+            atm.deposit(banknotes);
+            saveOperation(null, AtmOperationType.ADMIN_DEPOSIT, amount, banknotes);
+            return OperationResponse.builder()
+                    .success(true)
+                    .balance(0)
+                    .message("Внесение успешно")
+                    .build();
         }
         AccountDto account = routingClient.getMyAccount();
         OperationResponse response = routingClient.deposit(account.id(), amount);
@@ -73,14 +92,14 @@ public class AtmBusinessService {
             throw new ATMException(response.message());
         }
         atm.deposit(banknotes);
-        saveOperation(account.id(), "DEPOSIT", amount, banknotes);
+        saveOperation(account.id(), AtmOperationType.DEPOSIT, amount, banknotes);
         return response;
     }
 
-    private void saveOperation(Long accountId, String type, long amount, Map<Denomination, Integer> banknotes) {
+    private void saveOperation(Long accountId, AtmOperationType type, long amount, Map<Denomination, Integer> banknotes) {
         AtmOperation operation = AtmOperation.builder()
                 .accountId(accountId)
-                .type(type)
+                .type(type.name())
                 .amount(amount)
                 .banknotes(toJson(banknotes))
                 .createdAt(OffsetDateTime.now())

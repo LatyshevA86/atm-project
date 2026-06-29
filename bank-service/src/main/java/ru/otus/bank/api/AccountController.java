@@ -13,8 +13,15 @@ import ru.otus.common.dto.OperationRequest;
 import ru.otus.common.dto.OperationResponse;
 import ru.otus.common.dto.TransactionDto;
 
+import static ru.otus.bank.constants.ApiPathConstants.ACCOUNTS_BASE;
+import static ru.otus.bank.constants.ApiPathConstants.BY_ACCOUNT_ID;
+import static ru.otus.bank.constants.ApiPathConstants.BY_USER_ID;
+import static ru.otus.bank.constants.ApiPathConstants.CREDIT;
+import static ru.otus.bank.constants.ApiPathConstants.DEBIT;
+import static ru.otus.bank.constants.ApiPathConstants.TRANSACTIONS;
+
 @RestController
-@RequestMapping("/api/accounts")
+@RequestMapping(ACCOUNTS_BASE)
 public class AccountController {
 
     private final AccountService accountService;
@@ -23,33 +30,33 @@ public class AccountController {
         this.accountService = accountService;
     }
 
-    @GetMapping("/{id}")
-    public AccountDto getAccount(@PathVariable Long id) {
-        return accountService.getAccount(id);
+    @GetMapping(BY_ACCOUNT_ID)
+    public AccountDto getAccount(@PathVariable Long accountId) {
+        return accountService.getAccount(accountId);
     }
 
-    @GetMapping("/by-user/{userId}")
+    @GetMapping(BY_USER_ID)
     public AccountDto getAccountByUser(@PathVariable Long userId) {
         return accountService.getAccountByUserId(userId);
     }
 
-    @PostMapping("/by-user/{userId}")
+    @PostMapping(BY_USER_ID)
     public AccountDto createAccount(@PathVariable Long userId) {
         return accountService.createAccount(userId);
     }
 
-    @PostMapping("/{id}/debit")
-    public OperationResponse debit(@PathVariable Long id, @RequestBody OperationRequest request) {
-        return accountService.debit(id, request);
+    @PostMapping(DEBIT)
+    public OperationResponse debit(@PathVariable Long accountId, @RequestBody OperationRequest request) {
+        return accountService.debit(accountId, request);
     }
 
-    @PostMapping("/{id}/credit")
-    public OperationResponse credit(@PathVariable Long id, @RequestBody OperationRequest request) {
-        return accountService.credit(id, request);
+    @PostMapping(CREDIT)
+    public OperationResponse credit(@PathVariable Long accountId, @RequestBody OperationRequest request) {
+        return accountService.credit(accountId, request);
     }
 
-    @GetMapping("/{id}/transactions")
-    public List<TransactionDto> getTransactions(@PathVariable Long id) {
-        return accountService.getTransactions(id);
+    @GetMapping(TRANSACTIONS)
+    public List<TransactionDto> getTransactions(@PathVariable Long accountId) {
+        return accountService.getTransactions(accountId);
     }
 }

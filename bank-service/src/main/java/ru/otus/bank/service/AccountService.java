@@ -1,12 +1,15 @@
 package ru.otus.bank.service;
 
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import ru.otus.bank.constants.CurrencyCodeConstants;
+import ru.otus.bank.enumerator.TransactionType;
 import ru.otus.bank.model.Account;
 import ru.otus.bank.model.Transaction;
 import ru.otus.bank.repository.AccountRepository;
@@ -19,9 +22,6 @@ import ru.otus.common.dto.TransactionDto;
 @Service
 @RequiredArgsConstructor
 public class AccountService {
-
-    private static final String DEBIT = "DEBIT";
-    private static final String CREDIT = "CREDIT";
 
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
@@ -52,7 +52,7 @@ public class AccountService {
         }
         account.setBalance(account.getBalance() - request.amount());
         accountRepository.save(account);
-        saveTransaction(accountId, DEBIT, request.amount());
+        saveTransaction(accountId, TransactionType.DEBIT, request.amount());
         return OperationResponse.builder()
                 .success(true)
                 .balance(account.getBalance())
@@ -68,7 +68,7 @@ public class AccountService {
         }
         account.setBalance(account.getBalance() + request.amount());
         accountRepository.save(account);
-        saveTransaction(accountId, CREDIT, request.amount());
+        saveTransaction(accountId, TransactionType.CREDIT, request.amount());
         return OperationResponse.builder()
                 .success(true)
                 .balance(account.getBalance())
@@ -91,7 +91,7 @@ public class AccountService {
         Account account = Account.builder()
                 .userId(userId)
                 .balance(0)
-                .currency("RUB")
+                .currency(CurrencyCodeConstants.RUB)
                 .build();
         return toDto(accountRepository.save(account));
     }
@@ -102,12 +102,12 @@ public class AccountService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found"));
     }
 
-    private void saveTransaction(Long accountId, String type, long amount) {
+    private void saveTransaction(Long accountId, TransactionType type, long amount) {
         Transaction transaction = Transaction.builder()
                 .accountId(accountId)
                 .type(type)
                 .amount(amount)
-                .createdAt(OffsetDateTime.now())
+                .createdAt(LocalDateTime.now(ZoneId.systemDefault()))
                 .build();
         transactionRepository.save(transaction);
     }
@@ -125,7 +125,7 @@ public class AccountService {
         return TransactionDto.builder()
                 .id(transaction.getId())
                 .accountId(transaction.getAccountId())
-                .type(transaction.getType())
+                .type(transaction.getType().name())
                 .amount(transaction.getAmount())
                 .createdAt(transaction.getCreatedAt().toString())
                 .build();

@@ -25,11 +25,11 @@
 <h1>Банкомат</h1>
 <p>Пользователь: <span th:text="${username}"></span></p>
 <p class="message" th:if="${message}" th:text="${message}"></p>
-<p>Баланс счёта: <strong th:text="${account.balance}"></strong> <span th:text="${account.currency}"></span></p>
-<p>Наличные в банкомате: <strong th:text="${atmBalance}"></strong> RUB</p>
+<p th:if="${account != null}">Баланс счёта: <strong th:text="${account.balance}"></strong> <span th:text="${account.currency}"></span></p>
+<p th:if="${showCassettes}">Наличные в банкомате: <strong th:text="${atmBalance}"></strong> RUB</p>
 
-<h2>Кассеты</h2>
-<table>
+<h2 th:if="${showCassettes}">Кассеты</h2>
+<table th:if="${showCassettes}">
     <tr><th>Номинал</th><th>Количество</th></tr>
     <tr th:each="entry : ${cashCells}">
         <td th:text="${entry.key.value}"></td>

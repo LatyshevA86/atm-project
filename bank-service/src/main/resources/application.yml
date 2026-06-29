@@ -1,9 +1,6 @@
 server:
   port: 8083
 
-bank:
-  internal-token: ${BANK_INTERNAL_TOKEN:dev-internal-token}
-
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5430/atm_ms_db?currentSchema=bank
@@ -13,3 +10,7 @@ spring:
     enabled: true
     schemas: bank
     default-schema: bank
+
+app:
+  security:
+    internal-token: ${APP_SECURITY_INTERNAL_TOKEN:dev-internal-token}

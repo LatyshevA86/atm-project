@@ -5,8 +5,14 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import ru.otus.auth.constants.ViewNameConstants;
 import ru.otus.auth.service.UserService;
 import ru.otus.common.dto.RegisterRequest;
+
+import static ru.otus.auth.constants.ModelAttributeConstants.ERROR;
+import static ru.otus.auth.constants.WebPathConstants.LOGIN;
+import static ru.otus.auth.constants.WebPathConstants.REDIRECT_LOGIN_REGISTERED;
+import static ru.otus.auth.constants.WebPathConstants.REGISTER;
 
 @Controller
 public class LoginController {
@@ -17,30 +23,30 @@ public class LoginController {
         this.userService = userService;
     }
 
-    @GetMapping("/login")
+    @GetMapping(LOGIN)
     public String loginPage(@RequestParam(required = false) String error, Model model) {
         if (error != null) {
-            model.addAttribute("error", "Неверное имя пользователя или пароль");
+            model.addAttribute(ERROR, "Неверное имя пользователя или пароль");
         }
-        return "login";
+        return ViewNameConstants.LOGIN;
     }
 
-    @GetMapping("/register")
+    @GetMapping(REGISTER)
     public String registerPage() {
-        return "register";
+        return ViewNameConstants.REGISTER;
     }
 
-    @PostMapping("/register")
+    @PostMapping(REGISTER)
     public String register(@RequestParam String username, @RequestParam String password, Model model) {
         try {
             userService.register(RegisterRequest.builder()
                     .username(username)
                     .password(password)
                     .build());
-            return "redirect:/login?registered";
+            return REDIRECT_LOGIN_REGISTERED;
         } catch (Exception ex) {
-            model.addAttribute("error", ex.getMessage());
-            return "register";
+            model.addAttribute(ERROR, ex.getMessage());
+            return ViewNameConstants.REGISTER;
         }
     }
 }

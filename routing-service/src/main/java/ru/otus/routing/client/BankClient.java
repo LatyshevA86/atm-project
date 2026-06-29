@@ -1,25 +1,32 @@
 package ru.otus.routing.client;
 
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.util.UriComponentsBuilder;
 import ru.otus.common.dto.AccountDto;
 import ru.otus.common.dto.OperationRequest;
 import ru.otus.common.dto.OperationResponse;
+import ru.otus.routing.config.properties.ApplicationProperties;
+import ru.otus.routing.config.properties.BankServiceProperties;
+
+import java.net.URI;
 
 @Component
 public class BankClient {
 
     private final RestClient bankRestClient;
+    private final BankServiceProperties bankProperties;
 
-    public BankClient(@Qualifier("bankRestClient") RestClient bankRestClient) {
+    public BankClient(RestClient bankRestClient, ApplicationProperties applicationProperties) {
         this.bankRestClient = bankRestClient;
+        this.bankProperties = applicationProperties.integration().bank();
     }
 
     public AccountDto getAccountByUser(Long userId) {
+
         return bankRestClient
                 .get()
-                .uri("/api/accounts/by-user/{userId}", userId)
+                .uri(buildUri(bankProperties.accountByUserIdUrl(), userId))
                 .retrieve()
                 .body(AccountDto.class);
     }
@@ -27,7 +34,7 @@ public class BankClient {
     public OperationResponse debit(Long accountId, long amount) {
         return bankRestClient
                 .post()
-                .uri("/api/accounts/{id}/debit", accountId)
+                .uri(buildUri(bankProperties.accountDebitUrl(), accountId))
                 .body(OperationRequest.builder()
                         .accountId(accountId)
                         .amount(amount)
@@ -39,7 +46,7 @@ public class BankClient {
     public OperationResponse credit(Long accountId, long amount) {
         return bankRestClient
                 .post()
-                .uri("/api/accounts/{id}/credit", accountId)
+                .uri(buildUri(bankProperties.accountCreditUrl(), accountId))
                 .body(OperationRequest.builder()
                         .accountId(accountId)
                         .amount(amount)
@@ -51,8 +58,12 @@ public class BankClient {
     public AccountDto createAccount(Long userId) {
         return bankRestClient
                 .post()
-                .uri("/api/accounts/by-user/{userId}", userId)
+                .uri(buildUri(bankProperties.accountByUserIdUrl(), userId))
                 .retrieve()
                 .body(AccountDto.class);
+    }
+
+    private URI buildUri(String path, Object... values) {
+        return UriComponentsBuilder.fromPath(path).buildAndExpand(values).toUri();
     }
 }

@@ -13,7 +13,7 @@
 </head>
 <body>
 <h1>Внесение наличных</h1>
-<p>Баланс счёта: <span th:text="${account.balance}"></span> RUB</p>
+<p th:if="${account != null}">Баланс счёта: <span th:text="${account.balance}"></span> RUB</p>
 <p class="error" th:if="${error}" th:text="${error}"></p>
 <form th:action="@{/deposit}" method="post">
     <table>

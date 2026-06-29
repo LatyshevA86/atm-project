@@ -1,29 +1,34 @@
 package ru.otus.atmservice.client;
 
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import ru.otus.atmservice.config.properties.ApplicationProperties;
+import ru.otus.atmservice.config.properties.RoutingServiceProperties;
 import ru.otus.atmservice.security.JwtAuthenticationToken;
 import ru.otus.common.dto.AccountDto;
 import ru.otus.common.dto.OperationRequest;
 import ru.otus.common.dto.OperationResponse;
 
+import static ru.otus.atmservice.constants.AuthConstants.BEARER_PREFIX;
+
 @Component
 public class RoutingClient {
 
     private final RestClient routingRestClient;
+    private final RoutingServiceProperties routingProperties;
 
-    public RoutingClient(@Qualifier("routingRestClient") RestClient routingRestClient) {
+    public RoutingClient(RestClient routingRestClient, ApplicationProperties properties) {
         this.routingRestClient = routingRestClient;
+        this.routingProperties = properties.integration().routing();
     }
 
     public AccountDto getMyAccount() {
         return routingRestClient
                 .get()
-                .uri("/api/accounts/me")
+                .uri(routingProperties.accountsMeUrl())
                 .header(HttpHeaders.AUTHORIZATION, currentBearerAuth())
                 .retrieve()
                 .body(AccountDto.class);
@@ -32,7 +37,7 @@ public class RoutingClient {
     public OperationResponse withdraw(Long accountId, long amount) {
         return routingRestClient
                 .post()
-                .uri("/api/operations/withdraw")
+                .uri(routingProperties.operationsWithdrawUrl())
                 .header(HttpHeaders.AUTHORIZATION, currentBearerAuth())
                 .body(OperationRequest.builder()
                         .accountId(accountId)
@@ -45,7 +50,7 @@ public class RoutingClient {
     public OperationResponse deposit(Long accountId, long amount) {
         return routingRestClient
                 .post()
-                .uri("/api/operations/deposit")
+                .uri(routingProperties.operationsDepositUrl())
                 .header(HttpHeaders.AUTHORIZATION, currentBearerAuth())
                 .body(OperationRequest.builder()
                         .accountId(accountId)
@@ -64,6 +69,6 @@ public class RoutingClient {
         if (credentials == null) {
             throw new IllegalStateException("JWT is missing from security context");
         }
-        return "Bearer " + credentials;
+        return BEARER_PREFIX + credentials;
     }
 }

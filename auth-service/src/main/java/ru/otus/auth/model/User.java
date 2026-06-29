@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Table;
+import ru.otus.auth.enumerator.UserRole;
 
 @Getter
 @Setter
@@ -22,4 +23,5 @@ public class User {
     private String username;
     private String passwordHash;
     private boolean enabled;
+    private UserRole role;
 }

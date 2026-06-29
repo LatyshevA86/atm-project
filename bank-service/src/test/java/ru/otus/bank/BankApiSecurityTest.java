@@ -18,12 +18,12 @@ class BankApiSecurityTest extends PostgresContainerTest {
 
     @Test
     void shouldRejectRequestWithoutInternalToken() throws Exception {
-        mockMvc.perform(get("/api/accounts/by-user/1")).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/accounts/users/1")).andExpect(status().isForbidden());
     }
 
     @Test
     void shouldAllowRequestWithInternalToken() throws Exception {
-        mockMvc.perform(get("/api/accounts/by-user/1").header("X-Internal-Token", "dev-internal-token"))
+        mockMvc.perform(get("/api/accounts/users/1").header("X-Internal-Token", "dev-internal-token"))
                 .andExpect(status().isOk());
     }
 }

@@ -1,5 +1,22 @@
+app:
+  server-port: ${SERVER_PORT:8080}
+  security:
+    jwt:
+      secret: ${APP_SECURITY_JWT_SECRET:change-me-in-production-min-32-chars}
+      access-token-ttl: ${APP_SECURITY_JWT_ACCESS_TOKEN_TTL:PT1H}
+
+  integration:
+    auth:
+      base-url: ${APP_INTEGRATION_AUTH_BASE_URL:http://localhost:8081}
+      token-url: ${APP_INTEGRATION_AUTH_TOKEN_URL:/api/auth/token}
+    routing:
+      base-url: ${APP_INTEGRATION_ROUTING_BASE_URL:http://localhost:8082}
+      accounts-me-url: ${APP_INTEGRATION_ROUTING_ACCOUNTS_ME_URL:/api/accounts/me}
+      operations-withdraw-url: ${APP_INTEGRATION_ROUTING_OPERTIONS_WITHDRAW_URL:/api/operations/withdraw}
+      operations-deposit-url: ${APP_INTEGRATION_ROUTING_OPERTIONS_DEPOSIT_URL:/api/operations/deposit}
+
 server:
-  port: 8080
+  port: ${app.server-port}
 
 spring:
   datasource:
@@ -13,12 +30,6 @@ spring:
   thymeleaf:
     cache: false
 
-auth:
-  url: http://localhost:8081
-
-routing:
-  url: http://localhost:8082
-
 jwt:
-  secret: ${JWT_SECRET:change-me-in-production-min-32-chars}
-  access-token-ttl: 1h
+  secret: ${app.security.jwt.secret}
+  access-token-ttl: ${app.security.jwt.access-token-ttl}

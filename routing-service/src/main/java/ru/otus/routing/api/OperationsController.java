@@ -14,23 +14,32 @@ import ru.otus.common.dto.AccountDto;
 import ru.otus.common.dto.OperationRequest;
 import ru.otus.common.dto.OperationResponse;
 import ru.otus.routing.client.BankClient;
+import ru.otus.routing.security.SecurityUtils;
 import ru.otus.security.AuthenticatedUser;
 
+import static ru.otus.routing.constants.ApiPathConstants.ACCOUNTS_BY_USER;
+import static ru.otus.routing.constants.ApiPathConstants.ACCOUNTS_ME;
+import static ru.otus.routing.constants.ApiPathConstants.API_BASE;
+import static ru.otus.routing.constants.ApiPathConstants.OPERATIONS_DEPOSIT;
+import static ru.otus.routing.constants.ApiPathConstants.OPERATIONS_WITHDRAW;
+
 @RestController
-@RequestMapping("/api")
+@RequestMapping(API_BASE)
 @RequiredArgsConstructor
 public class OperationsController {
 
     private final BankClient bankClient;
 
-    @GetMapping("/accounts/me")
+    @GetMapping(ACCOUNTS_ME)
     public AccountDto getMyAccount(@AuthenticationPrincipal AuthenticatedUser user) {
+        denyIfAdmin(user);
         return getOrCreateAccount(user.id());
     }
 
-    @PostMapping("/operations/withdraw")
+    @PostMapping(OPERATIONS_WITHDRAW)
     public OperationResponse withdraw(
             @RequestBody OperationRequest request, @AuthenticationPrincipal AuthenticatedUser user) {
+        denyIfAdmin(user);
         AccountDto account = getOrCreateAccount(user.id());
         if (!account.id().equals(request.accountId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Account does not belong to user");
@@ -38,9 +47,10 @@ public class OperationsController {
         return bankClient.debit(account.id(), request.amount());
     }
 
-    @PostMapping("/operations/deposit")
+    @PostMapping(OPERATIONS_DEPOSIT)
     public OperationResponse deposit(
             @RequestBody OperationRequest request, @AuthenticationPrincipal AuthenticatedUser user) {
+        denyIfAdmin(user);
         AccountDto account = getOrCreateAccount(user.id());
         if (!account.id().equals(request.accountId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Account does not belong to user");
@@ -48,12 +58,19 @@ public class OperationsController {
         return bankClient.credit(account.id(), request.amount());
     }
 
-    @GetMapping("/accounts/by-user/{userId}")
+    @GetMapping(ACCOUNTS_BY_USER)
     public AccountDto getAccountByUser(@PathVariable Long userId, @AuthenticationPrincipal AuthenticatedUser user) {
+        denyIfAdmin(user);
         if (!user.id().equals(userId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
         }
         return getOrCreateAccount(userId);
+    }
+
+    private void denyIfAdmin(AuthenticatedUser user) {
+        if (SecurityUtils.isAdmin(user)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Admin cannot have bank account");
+        }
     }
 
     private AccountDto getOrCreateAccount(Long userId) {

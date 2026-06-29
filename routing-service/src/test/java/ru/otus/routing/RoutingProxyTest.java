@@ -21,7 +21,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import java.util.Set;
+
 import ru.otus.security.AuthenticatedUser;
+import ru.otus.security.constants.SecurityRole;
 import ru.otus.security.jwt.JwtService;
 
 @SpringBootTest
@@ -41,7 +44,7 @@ class RoutingProxyTest {
         bankServer = new WireMockServer(WireMockConfiguration.wireMockConfig().dynamicPort());
         bankServer.start();
 
-        bankServer.stubFor(WireMock.get(urlEqualTo("/api/accounts/by-user/1"))
+        bankServer.stubFor(WireMock.get(urlEqualTo("/api/accounts/users/1"))
                 .willReturn(aResponse()
                         .withHeader("Content-Type", "application/json")
                         .withBody("{\"id\":10,\"userId\":1,\"balance\":50000,\"currency\":\"RUB\"}")));
@@ -59,7 +62,7 @@ class RoutingProxyTest {
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
-        registry.add("bank.url", () -> "http://localhost:" + bankServer.port());
+        registry.add("app.integration.bank.base-url", () -> "http://localhost:" + bankServer.port());
     }
 
     @Test
@@ -84,10 +87,26 @@ class RoutingProxyTest {
                 .andExpect(jsonPath("$.success").value(true));
     }
 
+    @Test
+    void shouldRejectAdminAccountRequest() throws Exception {
+        mockMvc.perform(get("/api/accounts/me").header(HttpHeaders.AUTHORIZATION, adminBearerToken()))
+                .andExpect(status().isForbidden());
+    }
+
     private String bearerToken() {
         String token = jwtService.generateToken(AuthenticatedUser.builder()
                 .id(1L)
                 .username("user")
+                .roles(Set.of(SecurityRole.USER.name()))
+                .build());
+        return "Bearer " + token;
+    }
+
+    private String adminBearerToken() {
+        String token = jwtService.generateToken(AuthenticatedUser.builder()
+                .id(2L)
+                .username("admin")
+                .roles(Set.of(SecurityRole.ADMIN.name()))
                 .build());
         return "Bearer " + token;
     }

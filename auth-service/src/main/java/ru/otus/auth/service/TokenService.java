@@ -1,5 +1,8 @@
 package ru.otus.auth.service;
 
+import java.util.Set;
+import java.util.stream.Collectors;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -11,6 +14,8 @@ import ru.otus.common.dto.TokenResponse;
 import ru.otus.common.dto.UserDto;
 import ru.otus.security.AuthenticatedUser;
 import ru.otus.security.jwt.JwtService;
+
+import static ru.otus.auth.constants.SecurityConstants.ROLE_PREFIX;
 
 @Service
 @RequiredArgsConstructor
@@ -32,9 +37,13 @@ public class TokenService {
             throw new BadCredentialsException("Invalid credentials");
         }
         UserDto user = userService.getUserByUsername(request.username());
+        Set<String> roles = userDetails.getAuthorities().stream()
+                .map(authority -> authority.getAuthority().replace(ROLE_PREFIX, ""))
+                .collect(Collectors.toSet());
         String accessToken = jwtService.generateToken(AuthenticatedUser.builder()
                 .id(user.id())
                 .username(user.username())
+                .roles(roles)
                 .build());
         return TokenResponse.builder()
                 .accessToken(accessToken)

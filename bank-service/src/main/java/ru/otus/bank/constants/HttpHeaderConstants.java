@@ -1,0 +1,9 @@
+package ru.otus.bank.constants;
+
+import lombok.experimental.UtilityClass;
+
+@UtilityClass
+public final class HttpHeaderConstants {
+
+    public static final String INTERNAL_TOKEN = "X-Internal-Token";
+}

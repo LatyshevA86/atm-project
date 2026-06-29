@@ -37,6 +37,12 @@ subprojects {
 
     val lombok: String by project
 
+    plugins.withId("org.springframework.boot") {
+        dependencies {
+            add("implementation", "org.springframework.boot:spring-boot-starter-validation")
+        }
+    }
+
     dependencies {
         "compileOnly"("org.projectlombok:lombok:$lombok")
         "annotationProcessor"("org.projectlombok:lombok:$lombok")

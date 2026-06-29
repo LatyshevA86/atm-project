@@ -2,9 +2,14 @@ package ru.otus.security.jwt;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+
+import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -17,6 +22,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.stereotype.Service;
 import ru.otus.security.AuthenticatedUser;
+import ru.otus.security.constants.SecurityRole;
 
 @Service
 @RequiredArgsConstructor
@@ -29,7 +35,7 @@ public class JwtService {
     private JwtEncoder jwtEncoder;
     private JwtDecoder jwtDecoder;
 
-    @jakarta.annotation.PostConstruct
+    @PostConstruct
     void init() {
         SecretKey secretKey = secretKey(jwtProperties.getSecret());
         this.jwtEncoder = new NimbusJwtEncoder(new com.nimbusds.jose.jwk.source.ImmutableSecret<>(secretKey));
@@ -45,6 +51,7 @@ public class JwtService {
                 .issuer("atm-project")
                 .subject(user.username())
                 .claim(USER_ID_CLAIM, user.id())
+                .claim(SecurityRole.ROLES_CLAIM, user.roles())
                 .issuedAt(now)
                 .expiresAt(expiresAt)
                 .id(UUID.randomUUID().toString())
@@ -64,9 +71,14 @@ public class JwtService {
         if (userId == null || username == null) {
             throw new IllegalArgumentException("Invalid JWT claims");
         }
+        Set<String> roles = new HashSet<>(jwt.getClaimAsStringList(SecurityRole.ROLES_CLAIM));
+        if (roles == null) {
+            roles = Collections.emptySet();
+        }
         return AuthenticatedUser.builder()
                 .id(userId)
                 .username(username)
+                .roles(roles)
                 .build();
     }
 

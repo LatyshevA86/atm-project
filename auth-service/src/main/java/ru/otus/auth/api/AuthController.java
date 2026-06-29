@@ -1,6 +1,8 @@
 package ru.otus.auth.api;
 
 import java.security.Principal;
+
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -13,29 +15,30 @@ import ru.otus.common.dto.TokenRequest;
 import ru.otus.common.dto.TokenResponse;
 import ru.otus.common.dto.UserDto;
 
+import static ru.otus.auth.constants.ApiPathConstants.AUTH_BASE;
+import static ru.otus.auth.constants.ApiPathConstants.ME;
+import static ru.otus.auth.constants.ApiPathConstants.REGISTER;
+import static ru.otus.auth.constants.ApiPathConstants.TOKEN;
+
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping(AUTH_BASE)
+@RequiredArgsConstructor
 public class AuthController {
 
     private final UserService userService;
     private final TokenService tokenService;
 
-    public AuthController(UserService userService, TokenService tokenService) {
-        this.userService = userService;
-        this.tokenService = tokenService;
-    }
-
-    @PostMapping("/token")
+    @PostMapping(TOKEN)
     public TokenResponse token(@RequestBody TokenRequest request) {
         return tokenService.issueToken(request);
     }
 
-    @GetMapping("/me")
+    @GetMapping(ME)
     public UserDto me(Principal principal) {
         return userService.getUserByUsername(principal.getName());
     }
 
-    @PostMapping("/register")
+    @PostMapping(REGISTER)
     public UserDto register(@RequestBody RegisterRequest request) {
         return userService.register(request);
     }
