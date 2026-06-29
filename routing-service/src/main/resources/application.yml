@@ -13,3 +13,8 @@ app:
       account-debit-url: ${APP_INTEGRATION_BANK_ACCOUNT_DEBIT_URL:/api/accounts/{accountId}/debit}
       account-credit-url: ${APP_INTEGRATION_BANK_ACCOUNT_CREDIT_URL:/api/accounts/{accountId}/credit}
       internal-token: ${APP_INTEGRATION_BANK_INTERNAL_TOKEN:dev-internal-token}
+
+springdoc:
+  swagger-ui:
+    operations-sorter: method
+    tags-sorter: alpha

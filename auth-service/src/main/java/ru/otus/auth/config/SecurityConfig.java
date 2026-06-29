@@ -12,12 +12,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 import ru.otus.auth.config.properties.ApplicationProperties;
-import ru.otus.auth.constants.WebPathConstants;
 
 import static ru.otus.auth.constants.ApiPathConstants.AUTH_BASE;
 import static ru.otus.auth.constants.ApiPathConstants.REGISTER;
 import static ru.otus.auth.constants.ApiPathConstants.TOKEN;
+import static ru.otus.auth.constants.OpenApiPathConstants.API_DOCS_ALL;
+import static ru.otus.auth.constants.OpenApiPathConstants.SWAGGER_UI_ALL;
+import static ru.otus.auth.constants.OpenApiPathConstants.SWAGGER_UI_HTML;
 import static ru.otus.auth.constants.WebPathConstants.API_ALL;
+import static ru.otus.auth.constants.WebPathConstants.CSS_ALL;
 import static ru.otus.auth.constants.WebPathConstants.LOGIN;
 
 @Configuration
@@ -54,7 +57,13 @@ public class SecurityConfig {
         successHandler.setDefaultTargetUrl(atmUrl);
         successHandler.setAlwaysUseDefaultTargetUrl(true);
 
-        http.authorizeHttpRequests(auth -> auth.requestMatchers(LOGIN, WebPathConstants.REGISTER, WebPathConstants.CSS_ALL)
+        http.authorizeHttpRequests(auth -> auth.requestMatchers(
+                    LOGIN,
+                    REGISTER,
+                    CSS_ALL,
+                    API_DOCS_ALL,
+                    SWAGGER_UI_ALL,
+                    SWAGGER_UI_HTML)
                 .permitAll()
                 .anyRequest()
                 .authenticated())

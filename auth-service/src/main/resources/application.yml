@@ -23,6 +23,11 @@ spring:
   thymeleaf:
     cache: false
 
+springdoc:
+  swagger-ui:
+    operations-sorter: method
+    tags-sorter: alpha
+
 jwt:
   secret: ${app.security.jwt.secret}
   access-token-ttl: ${app.security.jwt.access-token-ttl}

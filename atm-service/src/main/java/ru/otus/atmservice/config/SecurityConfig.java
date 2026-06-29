@@ -10,6 +10,9 @@ import org.springframework.security.web.SecurityFilterChain;
 import ru.otus.atmservice.constants.WebPathConstants;
 import ru.otus.atmservice.security.AuthServiceAuthenticationProvider;
 
+import static ru.otus.atmservice.constants.WebPathConstants.CSS_ALL;
+import static ru.otus.atmservice.constants.WebPathConstants.LOGIN;
+
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -22,13 +25,13 @@ public class SecurityConfig {
         AuthenticationManager authenticationManager = builder.build();
 
         http.authenticationManager(authenticationManager)
-                .authorizeHttpRequests(auth -> auth.requestMatchers(WebPathConstants.LOGIN, WebPathConstants.CSS_ALL)
+                .authorizeHttpRequests(auth -> auth.requestMatchers(LOGIN, CSS_ALL)
                         .permitAll()
                         .anyRequest()
                         .authenticated())
                 .formLogin(form ->
-                        form.loginPage(WebPathConstants.LOGIN).defaultSuccessUrl(WebPathConstants.ROOT, true).permitAll())
-                .logout(logout -> logout.logoutSuccessUrl(WebPathConstants.LOGIN + "?logout").permitAll());
+                        form.loginPage(LOGIN).defaultSuccessUrl(WebPathConstants.ROOT, true).permitAll())
+                .logout(logout -> logout.logoutSuccessUrl(LOGIN + "?logout").permitAll());
         return http.build();
     }
 }

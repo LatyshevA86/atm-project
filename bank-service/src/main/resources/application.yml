@@ -14,3 +14,8 @@ spring:
 app:
   security:
     internal-token: ${APP_SECURITY_INTERNAL_TOKEN:dev-internal-token}
+
+springdoc:
+  swagger-ui:
+    operations-sorter: method
+    tags-sorter: alpha

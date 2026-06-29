@@ -1,5 +1,9 @@
 package ru.otus.routing.api;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -23,6 +27,7 @@ import static ru.otus.routing.constants.ApiPathConstants.API_BASE;
 import static ru.otus.routing.constants.ApiPathConstants.OPERATIONS_DEPOSIT;
 import static ru.otus.routing.constants.ApiPathConstants.OPERATIONS_WITHDRAW;
 
+@Tag(name = "Операции со счётом", description = "Получение счёта, снятие и внесение наличных")
 @RestController
 @RequestMapping(API_BASE)
 @RequiredArgsConstructor
@@ -30,12 +35,22 @@ public class OperationsController {
 
     private final BankClient bankClient;
 
+    @Operation(summary = "Мой счёт", description = "Возвращает счёт текущего пользователя (создаёт при отсутствии)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "401", description = "Не авторизован"),
+            @ApiResponse(responseCode = "403", description = "Администратор не может иметь счёт")
+    })
     @GetMapping(ACCOUNTS_ME)
     public AccountDto getMyAccount(@AuthenticationPrincipal AuthenticatedUser user) {
         denyIfAdmin(user);
         return getOrCreateAccount(user.id());
     }
 
+    @Operation(summary = "Снятие наличных", description = "Списание суммы со счёта пользователя")
+    @ApiResponses({
+            @ApiResponse(responseCode = "401", description = "Не авторизован"),
+            @ApiResponse(responseCode = "403", description = "Счёт не принадлежит пользователю или пользователь — администратор")
+    })
     @PostMapping(OPERATIONS_WITHDRAW)
     public OperationResponse withdraw(
             @RequestBody OperationRequest request, @AuthenticationPrincipal AuthenticatedUser user) {
@@ -47,6 +62,11 @@ public class OperationsController {
         return bankClient.debit(account.id(), request.amount());
     }
 
+    @Operation(summary = "Внесение наличных", description = "Зачисление суммы на счёт пользователя")
+    @ApiResponses({
+            @ApiResponse(responseCode = "401", description = "Не авторизован"),
+            @ApiResponse(responseCode = "403", description = "Счёт не принадлежит пользователю или пользователь — администратор")
+    })
     @PostMapping(OPERATIONS_DEPOSIT)
     public OperationResponse deposit(
             @RequestBody OperationRequest request, @AuthenticationPrincipal AuthenticatedUser user) {
@@ -58,6 +78,11 @@ public class OperationsController {
         return bankClient.credit(account.id(), request.amount());
     }
 
+    @Operation(summary = "Счёт по ID пользователя", description = "Возвращает счёт указанного пользователя (только свой)")
+    @ApiResponses({
+            @ApiResponse(responseCode = "401", description = "Не авторизован"),
+            @ApiResponse(responseCode = "403", description = "Доступ запрещён")
+    })
     @GetMapping(ACCOUNTS_BY_USER)
     public AccountDto getAccountByUser(@PathVariable Long userId, @AuthenticationPrincipal AuthenticatedUser user) {
         denyIfAdmin(user);

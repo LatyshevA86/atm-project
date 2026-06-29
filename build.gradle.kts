@@ -15,6 +15,8 @@ allprojects {
 
     val testcontainersBom: String by project
     val wiremock: String by project
+    val springdocOpenapi: String by project
+    val swaggerAnnotations: String by project
 
     apply(plugin = "io.spring.dependency-management")
     dependencyManagement {
@@ -24,6 +26,8 @@ allprojects {
                 mavenBom("org.testcontainers:testcontainers-bom:$testcontainersBom")
             }
             dependency("com.github.tomakehurst:wiremock-standalone:$wiremock")
+            dependency("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springdocOpenapi")
+            dependency("io.swagger.core.v3:swagger-annotations:$swaggerAnnotations")
         }
     }
 }
