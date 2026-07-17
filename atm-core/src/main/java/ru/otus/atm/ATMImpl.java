@@ -1,17 +1,15 @@
 package ru.otus.atm;
 
 import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import ru.otus.atm.storage.CashStorage;
 import ru.otus.atm.strategy.WithdrawStrategy;
 
 /**
  * Реализация банкомата.
  */
+@Slf4j
 public class ATMImpl implements ATM {
-
-    private static final Logger logger = LoggerFactory.getLogger(ATMImpl.class);
 
     private final CashStorage storage;
     private final WithdrawStrategy withdrawStrategy;
@@ -23,31 +21,31 @@ public class ATMImpl implements ATM {
 
     @Override
     public void deposit(Denomination denomination, int count) {
-        logger.info("Внесение {} банкнот номиналом {}", count, denomination.getValue());
+        log.info("Внесение {} банкнот номиналом {}", count, denomination.getValue());
         storage.addBanknotes(denomination, count);
-        logger.info("Внесение успешно. Новый баланс: {}", storage.getTotalBalance());
+        log.info("Внесение успешно. Новый баланс: {}", storage.getTotalBalance());
     }
 
     @Override
     public void deposit(Map<Denomination, Integer> banknotes) {
-        logger.info("Внесение нескольких банкнот: {}", banknotes);
+        log.info("Внесение нескольких банкнот: {}", banknotes);
         banknotes.forEach((denomination, count) -> {
             if (count > 0) {
                 storage.addBanknotes(denomination, count);
             }
         });
-        logger.info("Внесение успешно. Новый баланс: {}", storage.getTotalBalance());
+        log.info("Внесение успешно. Новый баланс: {}", storage.getTotalBalance());
     }
 
     @Override
     public Map<Denomination, Integer> withdraw(long amount) {
-        logger.info("Запрос на выдачу: {}", amount);
+        log.info("Запрос на выдачу: {}", amount);
 
         Map<Denomination, Integer> toWithdraw = withdrawStrategy.calculateWithdrawal(amount, storage);
 
         toWithdraw.forEach(storage::withdrawBanknotes);
 
-        logger.info("Выдача успешна: {}. Новый баланс: {}", toWithdraw, storage.getTotalBalance());
+        log.info("Выдача успешна: {}. Новый баланс: {}", toWithdraw, storage.getTotalBalance());
         return toWithdraw;
     }
 

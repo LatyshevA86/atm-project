@@ -1,5 +1,6 @@
 package ru.otus.routing.client;
 
+import org.springframework.retry.support.RetryTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -16,19 +17,23 @@ public class BankClient {
 
     private final RestClient bankRestClient;
     private final BankServiceProperties bankProperties;
+    private final RetryTemplate retryTemplate;
 
-    public BankClient(RestClient bankRestClient, ApplicationProperties applicationProperties) {
+    public BankClient(
+            RestClient bankRestClient,
+            ApplicationProperties applicationProperties,
+            RetryTemplate retryTemplate) {
         this.bankRestClient = bankRestClient;
         this.bankProperties = applicationProperties.integration().bank();
+        this.retryTemplate = retryTemplate;
     }
 
     public AccountDto getAccountByUser(Long userId) {
-
-        return bankRestClient
+        return retryTemplate.execute(context -> bankRestClient
                 .get()
                 .uri(buildUri(bankProperties.accountByUserIdUrl(), userId))
                 .retrieve()
-                .body(AccountDto.class);
+                .body(AccountDto.class));
     }
 
     public OperationResponse debit(Long accountId, long amount) {

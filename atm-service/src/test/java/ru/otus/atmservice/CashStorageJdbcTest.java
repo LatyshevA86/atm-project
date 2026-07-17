@@ -3,16 +3,9 @@ package ru.otus.atmservice;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import ru.otus.atm.Denomination;
-import ru.otus.atmservice.storage.JdbcCashStorage;
 
-@SpringBootTest
-class CashStorageJdbcTest extends PostgresContainerTest {
-
-    @Autowired
-    private JdbcCashStorage cashStorage;
+class CashStorageJdbcTest extends AbstractIntegrationTest {
 
     @Test
     void shouldUpdateCashCells() {

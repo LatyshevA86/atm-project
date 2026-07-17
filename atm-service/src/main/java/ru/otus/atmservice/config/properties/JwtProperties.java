@@ -11,6 +11,6 @@ public record JwtProperties(
     String secret,
 
     @NotNull
-    Duration accessTokenTtl
+    Duration accessTokenTtl // todo delete?
 ) {
 }

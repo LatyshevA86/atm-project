@@ -1,6 +1,7 @@
 package ru.otus.atmservice.client;
 
 import org.springframework.http.HttpHeaders;
+import org.springframework.retry.support.RetryTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -19,19 +20,24 @@ public class RoutingClient {
 
     private final RestClient routingRestClient;
     private final RoutingServiceProperties routingProperties;
+    private final RetryTemplate retryTemplate;
 
-    public RoutingClient(RestClient routingRestClient, ApplicationProperties properties) {
+    public RoutingClient(
+            RestClient routingRestClient,
+            ApplicationProperties properties,
+            RetryTemplate retryTemplate) {
         this.routingRestClient = routingRestClient;
         this.routingProperties = properties.integration().routing();
+        this.retryTemplate = retryTemplate;
     }
 
     public AccountDto getMyAccount() {
-        return routingRestClient
+        return retryTemplate.execute(context -> routingRestClient
                 .get()
                 .uri(routingProperties.accountsMeUrl())
                 .header(HttpHeaders.AUTHORIZATION, currentBearerAuth())
                 .retrieve()
-                .body(AccountDto.class);
+                .body(AccountDto.class));
     }
 
     public OperationResponse withdraw(Long accountId, long amount) {

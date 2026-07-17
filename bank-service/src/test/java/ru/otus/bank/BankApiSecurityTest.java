@@ -4,21 +4,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.web.servlet.MockMvc;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-class BankApiSecurityTest extends PostgresContainerTest {
-
-    @Autowired
-    private MockMvc mockMvc;
+class BankApiSecurityTest extends AbstractIntegrationTest {
 
     @Test
     void shouldRejectRequestWithoutInternalToken() throws Exception {
-        mockMvc.perform(get("/api/accounts/users/1")).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/accounts/users/1"))
+            .andExpect(status().isForbidden());
     }
 
     @Test
