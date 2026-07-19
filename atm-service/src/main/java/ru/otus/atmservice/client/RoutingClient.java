@@ -14,6 +14,7 @@ import ru.otus.common.dto.OperationRequest;
 import ru.otus.common.dto.OperationResponse;
 
 import static ru.otus.atmservice.constants.AuthConstants.BEARER_PREFIX;
+import static ru.otus.atmservice.constants.HttpHeaderConstants.IDEMPOTENCY_KEY;
 
 @Component
 public class RoutingClient {
@@ -40,11 +41,12 @@ public class RoutingClient {
                 .body(AccountDto.class));
     }
 
-    public OperationResponse withdraw(Long accountId, long amount) {
+    public OperationResponse withdraw(Long accountId, long amount, String idempotencyKey) {
         return routingRestClient
                 .post()
                 .uri(routingProperties.operationsWithdrawUrl())
                 .header(HttpHeaders.AUTHORIZATION, currentBearerAuth())
+                .header(IDEMPOTENCY_KEY, idempotencyKey)
                 .body(OperationRequest.builder()
                         .accountId(accountId)
                         .amount(amount)
@@ -53,11 +55,12 @@ public class RoutingClient {
                 .body(OperationResponse.class);
     }
 
-    public OperationResponse deposit(Long accountId, long amount) {
+    public OperationResponse deposit(Long accountId, long amount, String idempotencyKey) {
         return routingRestClient
                 .post()
                 .uri(routingProperties.operationsDepositUrl())
                 .header(HttpHeaders.AUTHORIZATION, currentBearerAuth())
+                .header(IDEMPOTENCY_KEY, idempotencyKey)
                 .body(OperationRequest.builder()
                         .accountId(accountId)
                         .amount(amount)

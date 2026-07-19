@@ -3,14 +3,17 @@ package ru.otus.bank.api;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import ru.otus.bank.constants.HttpHeaderConstants;
 import ru.otus.bank.service.AccountService;
 import ru.otus.common.dto.AccountDto;
 import ru.otus.common.dto.OperationRequest;
@@ -57,17 +60,29 @@ public class AccountController {
     }
 
     @Operation(summary = "Списание", description = "Списание суммы со счёта")
+    @ApiResponse(responseCode = "400", description = "Отсутствует или пустой Idempotency-Key")
     @ApiResponse(responseCode = "403", description = "Отсутствует или неверный X-Internal-Token")
+    @ApiResponse(responseCode = "409", description = "Конфликт Idempotency-Key")
     @PostMapping(DEBIT)
-    public OperationResponse debit(@PathVariable Long accountId, @RequestBody OperationRequest request) {
-        return accountService.debit(accountId, request);
+    public OperationResponse debit(
+            @PathVariable Long accountId,
+            @RequestBody OperationRequest request,
+            @Parameter(description = "Ключ идемпотентности операции", required = true)
+            @RequestHeader(HttpHeaderConstants.IDEMPOTENCY_KEY) String idempotencyKey) {
+        return accountService.debit(accountId, request, idempotencyKey);
     }
 
     @Operation(summary = "Зачисление", description = "Зачисление суммы на счёт")
+    @ApiResponse(responseCode = "400", description = "Отсутствует или пустой Idempotency-Key")
     @ApiResponse(responseCode = "403", description = "Отсутствует или неверный X-Internal-Token")
+    @ApiResponse(responseCode = "409", description = "Конфликт Idempotency-Key")
     @PostMapping(CREDIT)
-    public OperationResponse credit(@PathVariable Long accountId, @RequestBody OperationRequest request) {
-        return accountService.credit(accountId, request);
+    public OperationResponse credit(
+            @PathVariable Long accountId,
+            @RequestBody OperationRequest request,
+            @Parameter(description = "Ключ идемпотентности операции", required = true)
+            @RequestHeader(HttpHeaderConstants.IDEMPOTENCY_KEY) String idempotencyKey) {
+        return accountService.credit(accountId, request, idempotencyKey);
     }
 
     @Operation(summary = "История транзакций", description = "Список транзакций по счёту")

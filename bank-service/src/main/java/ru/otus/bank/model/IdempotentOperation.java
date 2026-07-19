@@ -1,0 +1,61 @@
+package ru.otus.bank.model;
+
+import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Transient;
+import org.springframework.data.domain.Persistable;
+import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.Table;
+import ru.otus.bank.enumerator.TransactionType;
+
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+@Table(schema = "bank", name = "idempotent_operations")
+public class IdempotentOperation implements Persistable<String> {
+
+    @Id
+    @Column("idempotency_key")
+    private String idempotencyKey;
+
+    @Transient
+    @Builder.Default
+    private boolean isNew = true;
+
+    @Column("account_id")
+    private Long accountId;
+
+    @Column("operation_type")
+    private TransactionType operationType;
+
+    private long amount;
+
+    @Column("response_success")
+    private boolean responseSuccess;
+
+    @Column("response_balance")
+    private long responseBalance;
+
+    @Column("response_message")
+    private String responseMessage;
+
+    @Column("created_at")
+    private LocalDateTime createdAt;
+
+    @Override
+    public String getId() {
+        return idempotencyKey;
+    }
+
+    @Override
+    public boolean isNew() {
+        return isNew;
+    }
+}

@@ -12,6 +12,8 @@ import ru.otus.routing.config.properties.BankServiceProperties;
 
 import java.net.URI;
 
+import static ru.otus.routing.constants.HttpHeaderConstants.IDEMPOTENCY_KEY;
+
 @Component
 public class BankClient {
 
@@ -36,10 +38,11 @@ public class BankClient {
                 .body(AccountDto.class));
     }
 
-    public OperationResponse debit(Long accountId, long amount) {
+    public OperationResponse debit(Long accountId, long amount, String idempotencyKey) {
         return bankRestClient
                 .post()
                 .uri(buildUri(bankProperties.accountDebitUrl(), accountId))
+                .header(IDEMPOTENCY_KEY, idempotencyKey)
                 .body(OperationRequest.builder()
                         .accountId(accountId)
                         .amount(amount)
@@ -48,10 +51,11 @@ public class BankClient {
                 .body(OperationResponse.class);
     }
 
-    public OperationResponse credit(Long accountId, long amount) {
+    public OperationResponse credit(Long accountId, long amount, String idempotencyKey) {
         return bankRestClient
                 .post()
                 .uri(buildUri(bankProperties.accountCreditUrl(), accountId))
+                .header(IDEMPOTENCY_KEY, idempotencyKey)
                 .body(OperationRequest.builder()
                         .accountId(accountId)
                         .amount(amount)

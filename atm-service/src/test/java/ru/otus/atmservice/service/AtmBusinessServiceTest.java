@@ -2,6 +2,8 @@ package ru.otus.atmservice.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -28,7 +30,7 @@ class AtmBusinessServiceTest extends AbstractIntegrationTest {
         var result = atmBusinessService.withdraw(2000, true);
 
         verify(routingClient, never()).getMyAccount();
-        verify(routingClient, never()).withdraw(anyLong(), anyLong());
+        verify(routingClient, never()).withdraw(anyLong(), anyLong(), anyString());
         assertThat(result.amount()).isEqualTo(2000);
         assertThat(operationRepository.count()).isEqualTo(operationsBefore + 1);
     }
@@ -42,7 +44,7 @@ class AtmBusinessServiceTest extends AbstractIntegrationTest {
                 .currency("RUB")
                 .build();
         when(routingClient.getMyAccount()).thenReturn(account);
-        when(routingClient.withdraw(1L, 2000))
+        when(routingClient.withdraw(eq(1L), eq(2000L), anyString()))
                 .thenReturn(OperationResponse.builder()
                         .success(true)
                         .balance(8000)
@@ -52,7 +54,7 @@ class AtmBusinessServiceTest extends AbstractIntegrationTest {
         var result = atmBusinessService.withdraw(2000, false);
 
         verify(routingClient).getMyAccount();
-        verify(routingClient).withdraw(1L, 2000);
+        verify(routingClient).withdraw(eq(1L), eq(2000L), anyString());
         assertThat(result.accountBalance()).isEqualTo(8000);
     }
 
@@ -65,7 +67,7 @@ class AtmBusinessServiceTest extends AbstractIntegrationTest {
         atmBusinessService.deposit(banknotes, true);
 
         verify(routingClient, never()).getMyAccount();
-        verify(routingClient, never()).deposit(anyLong(), anyLong());
+        verify(routingClient, never()).deposit(anyLong(), anyLong(), anyString());
         assertThat(cashStorage.getBanknoteCount(Denomination.ONE_THOUSAND)).isEqualTo(countBefore + 1);
     }
 
@@ -81,7 +83,7 @@ class AtmBusinessServiceTest extends AbstractIntegrationTest {
                 .currency("RUB")
                 .build();
         when(routingClient.getMyAccount()).thenReturn(account);
-        when(routingClient.deposit(1L, 1000))
+        when(routingClient.deposit(eq(1L), eq(1000L), anyString()))
                 .thenReturn(OperationResponse.builder()
                         .success(true)
                         .balance(11000)
@@ -91,7 +93,7 @@ class AtmBusinessServiceTest extends AbstractIntegrationTest {
         atmBusinessService.deposit(banknotes, false);
 
         verify(routingClient).getMyAccount();
-        verify(routingClient).deposit(1L, 1000);
+        verify(routingClient).deposit(eq(1L), eq(1000L), anyString());
         assertThat(cashStorage.getBanknoteCount(Denomination.ONE_THOUSAND)).isEqualTo(countBefore + 1);
     }
 }

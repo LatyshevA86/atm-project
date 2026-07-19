@@ -8,11 +8,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import ru.otus.routing.constants.HttpHeaderConstants;
+import ru.otus.routing.wiremock.WireMockBankUtils;
 import ru.otus.security.AuthenticatedUser;
 import ru.otus.security.constants.SecurityRole;
 
 class RoutingProxyTest extends AbstractIntegrationTest {
+
+    private static final String IDEMPOTENCY_KEY = "11111111-1111-1111-1111-111111111111";
 
     @Test
     void shouldRejectUnauthorizedRequest() throws Exception {
@@ -30,10 +35,29 @@ class RoutingProxyTest extends AbstractIntegrationTest {
     void shouldProxyWithdrawRequest() throws Exception {
         mockMvc.perform(post("/api/operations/withdraw")
                         .header(HttpHeaders.AUTHORIZATION, bearerToken())
+                        .header(HttpHeaderConstants.IDEMPOTENCY_KEY, IDEMPOTENCY_KEY)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"accountId\":10,\"amount\":5000}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
+
+        WireMockBankUtils.verifyDebitWithIdempotencyKey(BANK_SERVER, 1, IDEMPOTENCY_KEY);
+    }
+
+    @Test
+    void shouldPropagateBankIdempotencyConflictOnWithdraw() throws Exception {
+        WireMockBankUtils.reset(BANK_SERVER);
+        WireMockBankUtils.stubAccountByUserOk(BANK_SERVER);
+        WireMockBankUtils.stubDebitStatus(BANK_SERVER, HttpStatus.CONFLICT.value());
+
+        mockMvc.perform(post("/api/operations/withdraw")
+                        .header(HttpHeaders.AUTHORIZATION, bearerToken())
+                        .header(HttpHeaderConstants.IDEMPOTENCY_KEY, IDEMPOTENCY_KEY)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"accountId\":10,\"amount\":5000}"))
+                .andExpect(status().isConflict());
+
+        WireMockBankUtils.verifyDebitWithIdempotencyKey(BANK_SERVER, 1, IDEMPOTENCY_KEY);
     }
 
     @Test

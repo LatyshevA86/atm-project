@@ -1,6 +1,7 @@
 package ru.otus.routing.wiremock;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
@@ -12,6 +13,7 @@ import lombok.experimental.UtilityClass;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import ru.otus.routing.constants.HttpHeaderConstants;
 
 @UtilityClass
 public class WireMockBankUtils {
@@ -73,6 +75,11 @@ public class WireMockBankUtils {
                         .withBody(ACCOUNT_OK_BODY)));
     }
 
+    public static void stubDebitStatus(WireMockServer server, int status) {
+        server.stubFor(WireMock.post(urlEqualTo(DEBIT_PATH))
+                .willReturn(aResponse().withStatus(status)));
+    }
+
     public static void stubCreditStatus(WireMockServer server, int status) {
         server.stubFor(WireMock.post(urlEqualTo(CREDIT_PATH))
                 .willReturn(aResponse().withStatus(status)));
@@ -84,5 +91,15 @@ public class WireMockBankUtils {
 
     public static void verifyCredit(WireMockServer server, int times) {
         server.verify(times, postRequestedFor(urlEqualTo(CREDIT_PATH)));
+    }
+
+    public static void verifyDebitWithIdempotencyKey(WireMockServer server, int times, String idempotencyKey) {
+        server.verify(times, postRequestedFor(urlEqualTo(DEBIT_PATH))
+                .withHeader(HttpHeaderConstants.IDEMPOTENCY_KEY, equalTo(idempotencyKey)));
+    }
+
+    public static void verifyCreditWithIdempotencyKey(WireMockServer server, int times, String idempotencyKey) {
+        server.verify(times, postRequestedFor(urlEqualTo(CREDIT_PATH))
+                .withHeader(HttpHeaderConstants.IDEMPOTENCY_KEY, equalTo(idempotencyKey)));
     }
 }

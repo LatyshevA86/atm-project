@@ -21,6 +21,7 @@ import ru.otus.security.constants.SecurityRole;
 class RoutingClientRetryTest extends AbstractIntegrationTest {
 
     private static final String TEST_BEARER = "Bearer test-token";
+    private static final String IDEMPOTENCY_KEY = "11111111-1111-1111-1111-111111111111";
 
     @BeforeEach
     void setSecurityContext() {
@@ -74,7 +75,7 @@ class RoutingClientRetryTest extends AbstractIntegrationTest {
     void depositShouldNotRetryOnServiceUnavailable() {
         WireMockRoutingUtils.stubDepositStatus(ROUTING_SERVER, HttpStatus.SERVICE_UNAVAILABLE.value());
 
-        assertThatThrownBy(() -> routingClient.deposit(10L, 1000))
+        assertThatThrownBy(() -> routingClient.deposit(10L, 1000, IDEMPOTENCY_KEY))
                 .isInstanceOf(RestClientResponseException.class);
 
         WireMockRoutingUtils.verifyDeposit(ROUTING_SERVER, 1);

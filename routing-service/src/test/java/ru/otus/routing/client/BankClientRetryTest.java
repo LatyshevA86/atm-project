@@ -12,6 +12,8 @@ import ru.otus.routing.wiremock.WireMockBankUtils;
 
 class BankClientRetryTest extends AbstractIntegrationTest {
 
+    private static final String IDEMPOTENCY_KEY = "22222222-2222-2222-2222-222222222222";
+
     @Test
     void getAccountByUserShouldRetryOnServiceUnavailableAndSucceed() {
         WireMockBankUtils.stubAccountByUserRetryThenOk(BANK_SERVER);
@@ -46,9 +48,9 @@ class BankClientRetryTest extends AbstractIntegrationTest {
     void creditShouldNotRetryOnServiceUnavailable() {
         WireMockBankUtils.stubCreditStatus(BANK_SERVER, HttpStatus.SERVICE_UNAVAILABLE.value());
 
-        assertThatThrownBy(() -> bankClient.credit(10L, 1000))
+        assertThatThrownBy(() -> bankClient.credit(10L, 1000, IDEMPOTENCY_KEY))
                 .isInstanceOf(RestClientResponseException.class);
 
-        WireMockBankUtils.verifyCredit(BANK_SERVER, 1);
+        WireMockBankUtils.verifyCreditWithIdempotencyKey(BANK_SERVER, 1, IDEMPOTENCY_KEY);
     }
 }
