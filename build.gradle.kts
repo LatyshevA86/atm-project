@@ -17,6 +17,7 @@ allprojects {
     val wiremock: String by project
     val springdocOpenapi: String by project
     val swaggerAnnotations: String by project
+    val mapstruct: String by project
 
     apply(plugin = "io.spring.dependency-management")
     dependencyManagement {
@@ -28,6 +29,8 @@ allprojects {
             dependency("com.github.tomakehurst:wiremock-standalone:$wiremock")
             dependency("org.springdoc:springdoc-openapi-starter-webmvc-ui:$springdocOpenapi")
             dependency("io.swagger.core.v3:swagger-annotations:$swaggerAnnotations")
+            dependency("org.mapstruct:mapstruct:$mapstruct")
+            dependency("org.mapstruct:mapstruct-processor:$mapstruct")
         }
     }
 }
@@ -40,10 +43,14 @@ subprojects {
     }
 
     val lombok: String by project
+    val lombokMapstructBinding: String by project
 
     plugins.withId("org.springframework.boot") {
         dependencies {
             add("implementation", "org.springframework.boot:spring-boot-starter-validation")
+            add("implementation", "org.mapstruct:mapstruct")
+            add("annotationProcessor", "org.mapstruct:mapstruct-processor")
+            add("annotationProcessor", "org.projectlombok:lombok-mapstruct-binding:$lombokMapstructBinding")
         }
     }
 
