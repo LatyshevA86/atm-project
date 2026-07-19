@@ -2,19 +2,13 @@ package ru.otus.bank;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import ru.otus.bank.service.AccountService;
 import ru.otus.common.dto.AccountDto;
 import ru.otus.common.dto.OperationRequest;
 import ru.otus.common.dto.OperationResponse;
 
-@SpringBootTest
-class AccountServiceIntegrationTest extends PostgresContainerTest {
-
-    @Autowired
-    private AccountService accountService;
+class AccountServiceIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void shouldDebitAndCreditAccount() {
@@ -26,7 +20,8 @@ class AccountServiceIntegrationTest extends PostgresContainerTest {
                 OperationRequest.builder()
                         .accountId(account.id())
                         .amount(5000)
-                        .build());
+                        .build(),
+                "idem-debit-" + UUID.randomUUID());
         assertThat(debitResponse.success()).isTrue();
         assertThat(debitResponse.balance()).isEqualTo(initialBalance - 5000);
 
@@ -35,7 +30,8 @@ class AccountServiceIntegrationTest extends PostgresContainerTest {
                 OperationRequest.builder()
                         .accountId(account.id())
                         .amount(3000)
-                        .build());
+                        .build(),
+                "idem-credit-" + UUID.randomUUID());
         assertThat(creditResponse.success()).isTrue();
         assertThat(creditResponse.balance()).isEqualTo(initialBalance - 2000);
     }
@@ -49,7 +45,8 @@ class AccountServiceIntegrationTest extends PostgresContainerTest {
                 OperationRequest.builder()
                         .accountId(account.id())
                         .amount(account.balance() + 1)
-                        .build());
+                        .build(),
+                "idem-insufficient-" + UUID.randomUUID());
 
         assertThat(response.success()).isFalse();
         assertThat(response.message()).contains("Insufficient");

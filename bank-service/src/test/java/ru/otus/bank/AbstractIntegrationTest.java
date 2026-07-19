@@ -1,14 +1,25 @@
 package ru.otus.bank;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.PostgreSQLContainer;
+import ru.otus.bank.service.AccountService;
 
-public abstract class PostgresContainerTest {
+@Slf4j
+@SpringBootTest
+@AutoConfigureMockMvc
+public abstract class AbstractIntegrationTest {
 
-    private static final Logger log = LoggerFactory.getLogger(PostgresContainerTest.class);
+    @Autowired
+    protected MockMvc mockMvc;
+
+    @Autowired
+    protected AccountService accountService;
 
     private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:17");
 

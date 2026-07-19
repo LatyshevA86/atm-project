@@ -1,0 +1,100 @@
+package ru.otus.bank.service;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.function.Supplier;
+import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import ru.otus.bank.enumerator.TransactionType;
+import ru.otus.bank.mapper.DtoMapper;
+import ru.otus.bank.model.IdempotentOperation;
+import ru.otus.bank.repository.IdempotentOperationRepository;
+import ru.otus.common.dto.OperationResponse;
+
+@Service
+@RequiredArgsConstructor
+public class IdempotentOperationService {
+
+    private final IdempotentOperationRepository idempotentOperationRepository;
+    private final DtoMapper dtoMapper;
+
+    public OperationResponse execute(
+            String idempotencyKey,
+            Long accountId,
+            TransactionType operationType,
+            long amount,
+            Supplier<OperationResponse> operation) {
+        validateIdempotencyKey(idempotencyKey);
+        return idempotentOperationRepository
+                .findById(idempotencyKey)
+                .map(stored -> resolveStoredOperation(stored, accountId, operationType, amount))
+                .orElseGet(() -> performAndStore(idempotencyKey, accountId, operationType, amount, operation));
+    }
+
+    private OperationResponse performAndStore(
+            String idempotencyKey,
+            Long accountId,
+            TransactionType operationType,
+            long amount,
+            Supplier<OperationResponse> operation) {
+        OperationResponse response = operation.get();
+        try {
+            save(idempotencyKey, accountId, operationType, amount, response);
+            return response;
+        } catch (DataIntegrityViolationException ex) {
+            return idempotentOperationRepository
+                    .findById(idempotencyKey)
+                    .map(stored -> resolveStoredOperation(stored, accountId, operationType, amount))
+                    .orElseThrow(() -> ex);
+        }
+    }
+
+    private OperationResponse resolveStoredOperation(
+            IdempotentOperation stored,
+            Long accountId,
+            TransactionType operationType,
+            long amount) {
+        if (matchesFingerprint(stored, accountId, operationType, amount)) {
+            return dtoMapper.toOperationResponse(stored);
+        }
+        throw new ResponseStatusException(HttpStatus.CONFLICT, "Idempotency key conflict");
+    }
+
+    private void validateIdempotencyKey(String idempotencyKey) {
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Idempotency-Key is required");
+        }
+    }
+
+    private boolean matchesFingerprint(
+            IdempotentOperation stored,
+            Long accountId,
+            TransactionType operationType,
+            long amount) {
+        return stored.getAccountId().equals(accountId)
+                && stored.getOperationType() == operationType
+                && stored.getAmount() == amount;
+    }
+
+    private void save(
+            String idempotencyKey,
+            Long accountId,
+            TransactionType operationType,
+            long amount,
+            OperationResponse response) {
+        IdempotentOperation operation = IdempotentOperation.builder()
+                .idempotencyKey(idempotencyKey)
+                .accountId(accountId)
+                .operationType(operationType)
+                .amount(amount)
+                .responseSuccess(response.success())
+                .responseBalance(response.balance())
+                .responseMessage(response.message())
+                .createdAt(LocalDateTime.now(ZoneId.systemDefault()))
+                .build();
+        idempotentOperationRepository.save(operation);
+    }
+}
