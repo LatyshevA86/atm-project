@@ -39,7 +39,7 @@ public class BankClient {
     }
 
     public OperationResponse debit(Long accountId, long amount, String idempotencyKey) {
-        return bankRestClient
+        return retryTemplate.execute(context -> bankRestClient
                 .post()
                 .uri(buildUri(bankProperties.accountDebitUrl(), accountId))
                 .header(IDEMPOTENCY_KEY, idempotencyKey)
@@ -48,11 +48,11 @@ public class BankClient {
                         .amount(amount)
                         .build())
                 .retrieve()
-                .body(OperationResponse.class);
+                .body(OperationResponse.class));
     }
 
     public OperationResponse credit(Long accountId, long amount, String idempotencyKey) {
-        return bankRestClient
+        return retryTemplate.execute(context -> bankRestClient
                 .post()
                 .uri(buildUri(bankProperties.accountCreditUrl(), accountId))
                 .header(IDEMPOTENCY_KEY, idempotencyKey)
@@ -61,7 +61,7 @@ public class BankClient {
                         .amount(amount)
                         .build())
                 .retrieve()
-                .body(OperationResponse.class);
+                .body(OperationResponse.class));
     }
 
     public AccountDto createAccount(Long userId) {

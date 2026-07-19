@@ -26,7 +26,10 @@ public class WireMockBankUtils {
             "{\"id\":10,\"userId\":1,\"balance\":50000,\"currency\":\"RUB\"}";
     private static final String DEBIT_OK_BODY =
             "{\"success\":true,\"balance\":45000,\"message\":\"Debit successful\"}";
+    private static final String CREDIT_OK_BODY =
+            "{\"success\":true,\"balance\":51000,\"message\":\"Credit successful\"}";
     private static final String RETRY_SCENARIO = "retry-get";
+    private static final String RETRY_CREDIT_SCENARIO = "retry-credit";
 
     public static void reset(WireMockServer server) {
         server.resetAll();
@@ -83,6 +86,25 @@ public class WireMockBankUtils {
     public static void stubCreditStatus(WireMockServer server, int status) {
         server.stubFor(WireMock.post(urlEqualTo(CREDIT_PATH))
                 .willReturn(aResponse().withStatus(status)));
+    }
+
+    public static void stubCreditRetryThenOk(WireMockServer server) {
+        server.stubFor(WireMock.post(urlEqualTo(CREDIT_PATH))
+                .inScenario(RETRY_CREDIT_SCENARIO)
+                .whenScenarioStateIs(Scenario.STARTED)
+                .willReturn(aResponse().withStatus(HttpStatus.SERVICE_UNAVAILABLE.value()))
+                .willSetStateTo("second"));
+        server.stubFor(WireMock.post(urlEqualTo(CREDIT_PATH))
+                .inScenario(RETRY_CREDIT_SCENARIO)
+                .whenScenarioStateIs("second")
+                .willReturn(aResponse().withStatus(HttpStatus.SERVICE_UNAVAILABLE.value()))
+                .willSetStateTo("third"));
+        server.stubFor(WireMock.post(urlEqualTo(CREDIT_PATH))
+                .inScenario(RETRY_CREDIT_SCENARIO)
+                .whenScenarioStateIs("third")
+                .willReturn(aResponse()
+                        .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                        .withBody(CREDIT_OK_BODY)));
     }
 
     public static void verifyAccountByUser(WireMockServer server, int times) {

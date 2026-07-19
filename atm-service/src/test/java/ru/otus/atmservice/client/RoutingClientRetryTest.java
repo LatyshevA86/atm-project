@@ -15,6 +15,7 @@ import ru.otus.atmservice.AbstractIntegrationTest;
 import ru.otus.atmservice.security.JwtAuthenticationToken;
 import ru.otus.atmservice.wiremock.WireMockRoutingUtils;
 import ru.otus.common.dto.AccountDto;
+import ru.otus.common.dto.OperationResponse;
 import ru.otus.security.AuthenticatedUser;
 import ru.otus.security.constants.SecurityRole;
 
@@ -72,12 +73,33 @@ class RoutingClientRetryTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void depositShouldNotRetryOnServiceUnavailable() {
+    void depositShouldRetryOnServiceUnavailableAndSucceed() {
+        WireMockRoutingUtils.stubDepositRetryThenOk(ROUTING_SERVER);
+
+        OperationResponse response = routingClient.deposit(10L, 1000, IDEMPOTENCY_KEY);
+
+        assertThat(response.success()).isTrue();
+        assertThat(response.balance()).isEqualTo(51000);
+        WireMockRoutingUtils.verifyDepositWithIdempotencyKey(ROUTING_SERVER, 3, IDEMPOTENCY_KEY);
+    }
+
+    @Test
+    void depositShouldFailAfterMaxAttempts() {
         WireMockRoutingUtils.stubDepositStatus(ROUTING_SERVER, HttpStatus.SERVICE_UNAVAILABLE.value());
 
         assertThatThrownBy(() -> routingClient.deposit(10L, 1000, IDEMPOTENCY_KEY))
                 .isInstanceOf(RestClientResponseException.class);
 
-        WireMockRoutingUtils.verifyDeposit(ROUTING_SERVER, 1);
+        WireMockRoutingUtils.verifyDepositWithIdempotencyKey(ROUTING_SERVER, 3, IDEMPOTENCY_KEY);
+    }
+
+    @Test
+    void depositShouldNotRetryOnBadRequest() {
+        WireMockRoutingUtils.stubDepositStatus(ROUTING_SERVER, HttpStatus.BAD_REQUEST.value());
+
+        assertThatThrownBy(() -> routingClient.deposit(10L, 1000, IDEMPOTENCY_KEY))
+                .isInstanceOf(RestClientResponseException.class);
+
+        WireMockRoutingUtils.verifyDepositWithIdempotencyKey(ROUTING_SERVER, 1, IDEMPOTENCY_KEY);
     }
 }

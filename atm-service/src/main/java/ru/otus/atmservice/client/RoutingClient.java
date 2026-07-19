@@ -42,7 +42,7 @@ public class RoutingClient {
     }
 
     public OperationResponse withdraw(Long accountId, long amount, String idempotencyKey) {
-        return routingRestClient
+        return retryTemplate.execute(context -> routingRestClient
                 .post()
                 .uri(routingProperties.operationsWithdrawUrl())
                 .header(HttpHeaders.AUTHORIZATION, currentBearerAuth())
@@ -52,11 +52,11 @@ public class RoutingClient {
                         .amount(amount)
                         .build())
                 .retrieve()
-                .body(OperationResponse.class);
+                .body(OperationResponse.class));
     }
 
     public OperationResponse deposit(Long accountId, long amount, String idempotencyKey) {
-        return routingRestClient
+        return retryTemplate.execute(context -> routingRestClient
                 .post()
                 .uri(routingProperties.operationsDepositUrl())
                 .header(HttpHeaders.AUTHORIZATION, currentBearerAuth())
@@ -66,7 +66,7 @@ public class RoutingClient {
                         .amount(amount)
                         .build())
                 .retrieve()
-                .body(OperationResponse.class);
+                .body(OperationResponse.class));
     }
 
     private String currentBearerAuth() {
