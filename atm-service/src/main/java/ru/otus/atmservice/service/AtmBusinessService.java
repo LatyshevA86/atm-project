@@ -13,8 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.otus.atm.ATM;
 import ru.otus.atm.Denomination;
 import ru.otus.atm.exception.ATMException;
-import ru.otus.atmservice.enumerator.AtmOperationType;
 import ru.otus.atmservice.client.RoutingClient;
+import ru.otus.atmservice.constants.OutboxErrorReasonConstants;
+import ru.otus.atmservice.enumerator.AtmOperationType;
 import ru.otus.atmservice.model.AtmOperation;
 import ru.otus.atmservice.repository.AtmOperationRepository;
 import ru.otus.atmservice.storage.JdbcCashStorage;
@@ -30,6 +31,7 @@ public class AtmBusinessService {
     private final JdbcCashStorage cashStorage;
     private final RoutingClient routingClient;
     private final AtmOperationRepository operationRepository;
+    private final OutboxService outboxService;
     private final ObjectMapper objectMapper;
 
     public AccountDto getAccount() {
@@ -56,14 +58,25 @@ public class AtmBusinessService {
                     .build();
         }
         AccountDto account = routingClient.getMyAccount();
-        Map<Denomination, Integer> banknotes = atm.withdraw(amount);
         String idempotencyKey = UUID.randomUUID().toString();
         OperationResponse response = routingClient.withdraw(account.id(), amount, idempotencyKey);
         if (!response.success()) {
-            banknotes.forEach(atm::deposit);
             throw new ATMException(response.message());
         }
+        Map<Denomination, Integer> banknotes;
+        try {
+            banknotes = atm.withdraw(amount);
+        } catch (Exception ex) {
+            outboxService.enqueueError(
+                    response.transactionId(),
+                    account.id(),
+                    "DEBIT",
+                    amount,
+                    OutboxErrorReasonConstants.CASH_OPERATION_FAILED);
+            throw ex;
+        }
         saveOperation(account.id(), AtmOperationType.WITHDRAW, amount, banknotes);
+        outboxService.enqueueConfirmed(response.transactionId(), account.id(), "DEBIT", amount);
         return WithdrawResult.builder()
                 .amount(amount)
                 .accountBalance(response.balance())
@@ -86,6 +99,8 @@ public class AtmBusinessService {
                     .success(true)
                     .balance(0)
                     .message("Внесение успешно")
+                    .transactionId(null)
+                    .status(null)
                     .build();
         }
         AccountDto account = routingClient.getMyAccount();
@@ -94,8 +109,19 @@ public class AtmBusinessService {
         if (!response.success()) {
             throw new ATMException(response.message());
         }
-        atm.deposit(banknotes);
+        try {
+            atm.deposit(banknotes);
+        } catch (Exception ex) {
+            outboxService.enqueueError(
+                    response.transactionId(),
+                    account.id(),
+                    "CREDIT",
+                    amount,
+                    OutboxErrorReasonConstants.CASH_OPERATION_FAILED);
+            throw ex;
+        }
         saveOperation(account.id(), AtmOperationType.DEPOSIT, amount, banknotes);
+        outboxService.enqueueConfirmed(response.transactionId(), account.id(), "CREDIT", amount);
         return response;
     }
 

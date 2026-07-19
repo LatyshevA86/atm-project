@@ -93,6 +93,8 @@ public class IdempotentOperationService {
                 .responseSuccess(response.success())
                 .responseBalance(response.balance())
                 .responseMessage(response.message())
+                .responseTransactionId(response.transactionId())
+                .responseStatus(response.status())
                 .createdAt(LocalDateTime.now(ZoneId.systemDefault()))
                 .build();
         idempotentOperationRepository.save(operation);

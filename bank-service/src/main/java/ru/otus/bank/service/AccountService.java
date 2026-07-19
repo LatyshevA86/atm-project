@@ -10,7 +10,9 @@ import ru.otus.bank.constants.CurrencyCodeConstants;
 import ru.otus.bank.enumerator.TransactionType;
 import ru.otus.bank.mapper.DtoMapper;
 import ru.otus.bank.model.Account;
+import ru.otus.bank.model.Transaction;
 import ru.otus.bank.repository.AccountRepository;
+import ru.otus.common.constants.TransactionStatusConstants;
 import ru.otus.common.dto.AccountDto;
 import ru.otus.common.dto.OperationRequest;
 import ru.otus.common.dto.OperationResponse;
@@ -69,6 +71,7 @@ public class AccountService {
         Account account = Account.builder()
                 .userId(userId)
                 .balance(0)
+                .heldAmount(0)
                 .currency(CurrencyCodeConstants.RUB)
                 .build();
         return dtoMapper.toAccountDto(accountRepository.save(account));
@@ -79,20 +82,25 @@ public class AccountService {
         if (request.amount() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Amount must be positive");
         }
-        if (account.getBalance() < request.amount()) {
+        long available = account.getBalance() - account.getHeldAmount();
+        if (available < request.amount()) {
             return OperationResponse.builder()
                     .success(false)
                     .balance(account.getBalance())
                     .message("Insufficient funds")
+                    .transactionId(null)
+                    .status(null)
                     .build();
         }
-        account.setBalance(account.getBalance() - request.amount());
+        account.setHeldAmount(account.getHeldAmount() + request.amount());
         accountRepository.save(account);
-        transactionService.save(accountId, TransactionType.DEBIT, request.amount());
+        Transaction transaction = transactionService.savePending(accountId, TransactionType.DEBIT, request.amount());
         return OperationResponse.builder()
                 .success(true)
                 .balance(account.getBalance())
-                .message("Debit successful")
+                .message("Debit pending confirmation")
+                .transactionId(transaction.getId())
+                .status(TransactionStatusConstants.PENDING_CONFIRMATION)
                 .build();
     }
 
@@ -101,13 +109,13 @@ public class AccountService {
         if (request.amount() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Amount must be positive");
         }
-        account.setBalance(account.getBalance() + request.amount());
-        accountRepository.save(account);
-        transactionService.save(accountId, TransactionType.CREDIT, request.amount());
+        Transaction transaction = transactionService.savePending(accountId, TransactionType.CREDIT, request.amount());
         return OperationResponse.builder()
                 .success(true)
                 .balance(account.getBalance())
-                .message("Credit successful")
+                .message("Credit pending confirmation")
+                .transactionId(transaction.getId())
+                .status(TransactionStatusConstants.PENDING_CONFIRMATION)
                 .build();
     }
 

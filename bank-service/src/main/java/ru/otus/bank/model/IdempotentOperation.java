@@ -46,6 +46,12 @@ public class IdempotentOperation implements Persistable<String> {
     @Column("response_message")
     private String responseMessage;
 
+    @Column("response_transaction_id")
+    private Long responseTransactionId;
+
+    @Column("response_status")
+    private String responseStatus;
+
     @Column("created_at")
     private LocalDateTime createdAt;
 

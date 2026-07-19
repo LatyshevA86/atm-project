@@ -5,6 +5,7 @@ import java.time.ZoneId;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import ru.otus.bank.enumerator.TransactionStatus;
 import ru.otus.bank.enumerator.TransactionType;
 import ru.otus.bank.mapper.DtoMapper;
 import ru.otus.bank.model.Transaction;
@@ -18,14 +19,17 @@ public class TransactionService {
     private final TransactionRepository transactionRepository;
     private final DtoMapper dtoMapper;
 
-    public void save(Long accountId, TransactionType type, long amount) {
+    public Transaction savePending(Long accountId, TransactionType type, long amount) {
+        LocalDateTime now = LocalDateTime.now(ZoneId.systemDefault());
         Transaction transaction = Transaction.builder()
                 .accountId(accountId)
                 .type(type)
                 .amount(amount)
-                .createdAt(LocalDateTime.now(ZoneId.systemDefault()))
+                .status(TransactionStatus.PENDING_CONFIRMATION)
+                .createdAt(now)
+                .updatedAt(now)
                 .build();
-        transactionRepository.save(transaction);
+        return transactionRepository.save(transaction);
     }
 
     public List<TransactionDto> findByAccountId(Long accountId) {

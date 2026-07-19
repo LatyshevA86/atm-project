@@ -1,5 +1,6 @@
 app:
   server-port: ${SERVER_PORT:8080}
+  name: atm-service
   security:
     jwt:
       secret: ${APP_SECURITY_JWT_SECRET:change-me-in-production-min-32-chars}
@@ -20,10 +21,36 @@ app:
     multiplier: ${APP_RETRY_MULTIPLIER:2.0}
     max-interval: ${APP_RETRY_MAX_INTERVAL:2s}
 
+  outbox:
+    enabled: true
+    poll-interval-ms: ${APP_OUTBOX_POLL_INTERVAL_MS:1000}
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    enabled: ${KAFKA_ENABLED:true}
+    consumer:
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      group-id: ${app.name}
+      bad-processing-attempts: 3
+      bad-processing-attempts-timeout: PT1S
+    producer:
+      request-timeout: ${KAFKA_PRODUCER_REQUEST_TIMEOUT:PT30S}
+    security:
+      protocol: ${KAFKA_SECURITY_PROTOCOL:PLAINTEXT}
+      sasl-mechanism: ${KAFKA_SECURITY_SASL_MECHANISM:PLAIN}
+      sasl-username: ${KAFKA_SECURITY_SASL_USERNAME:}
+      sasl-password: ${KAFKA_SECURITY_SASL_PASSWORD:}
+    topics:
+      transaction-confirmed-events: ${KAFKA_TOPICS_TRANSACTION_CONFIRMED_EVENTS:ATM_TRANSACTION_CONFIRMED_EVENTS}
+      transaction-errors-events: ${KAFKA_TOPICS_TRANSACTION_ERRORS_EVENTS:ATM_TRANSACTION_ERRORS_EVENTS}
+
 server:
   port: ${app.server-port}
 
 spring:
+  application:
+    name: ${app.name}
   datasource:
     url: jdbc:postgresql://localhost:5430/atm_ms_db?currentSchema=atm
     username: usr
@@ -34,6 +61,9 @@ spring:
     default-schema: atm
   thymeleaf:
     cache: false
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
 
 jwt:
   secret: ${app.security.jwt.secret}
