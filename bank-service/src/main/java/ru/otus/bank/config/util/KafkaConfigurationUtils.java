@@ -13,6 +13,12 @@ import static org.apache.kafka.clients.producer.ProducerConfig.REQUEST_TIMEOUT_M
 import static org.apache.kafka.clients.producer.ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG;
 import static org.apache.kafka.common.config.SaslConfigs.SASL_JAAS_CONFIG;
 import static org.apache.kafka.common.config.SaslConfigs.SASL_MECHANISM;
+import static ru.otus.bank.constants.StringConstants.EMPTY_STRING;
+import static ru.otus.common.constants.KafkaConstants.PLAIN_LOGIN_MODULE;
+import static ru.otus.common.constants.KafkaConstants.PROTOCOL_SASL_PREFIX;
+import static ru.otus.common.constants.KafkaConstants.SASL_JAAS_CONFIG_TEMPLATE;
+import static ru.otus.common.constants.KafkaConstants.SASL_MECHANISM_PLAIN;
+import static ru.otus.common.constants.KafkaConstants.SCRAM_LOGIN_MODULE;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -42,15 +48,14 @@ public class KafkaConfigurationUtils {
         configProps.put(BOOTSTRAP_SERVERS_CONFIG, props.bootstrapServers());
         configProps.put(KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         configProps.put(VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-        configProps.put(REQUEST_TIMEOUT_MS_CONFIG, (int) props.producer().requestTimeout().toMillis());
+        configProps.put(REQUEST_TIMEOUT_MS_CONFIG, props.producer().requestTimeout().toMillis());
     }
 
     public static void enrichWithSecurityProperties(
             KafkaProperties.KafkaSecurityProperties props,
-            Map<String, Object> configProps
-    ) {
+            Map<String, Object> configProps) {
         configProps.put(SECURITY_PROTOCOL_CONFIG, props.protocol());
-        if (props.protocol() != null && props.protocol().startsWith("SASL")) {
+        if (props.protocol() != null && props.protocol().startsWith(PROTOCOL_SASL_PREFIX)) {
             configProps.put(SASL_MECHANISM, props.saslMechanism());
             configProps.put(SASL_JAAS_CONFIG, buildSaslJaasConfig(props));
         }
@@ -58,11 +63,13 @@ public class KafkaConfigurationUtils {
 
     public static String buildSaslJaasConfig(KafkaProperties.KafkaSecurityProperties props) {
         String mechanism = props.saslMechanism() == null ? "" : props.saslMechanism();
-        String loginModule = mechanism.equalsIgnoreCase("PLAIN")
-                ? "org.apache.kafka.common.security.plain.PlainLoginModule"
-                : "org.apache.kafka.common.security.scram.ScramLoginModule";
-        return "%s required username=\"%s\" password=\"%s\";"
-                .formatted(loginModule, nullToEmpty(props.saslUsername()), nullToEmpty(props.saslPassword()));
+        String loginModule = mechanism.equalsIgnoreCase(SASL_MECHANISM_PLAIN)
+                ? PLAIN_LOGIN_MODULE
+                : SCRAM_LOGIN_MODULE;
+        return SASL_JAAS_CONFIG_TEMPLATE.formatted(
+                loginModule,
+                nullToEmpty(props.saslUsername()),
+                nullToEmpty(props.saslPassword()));
     }
 
     public static void enrichWithErrorHandler(
@@ -80,6 +87,6 @@ public class KafkaConfigurationUtils {
     }
 
     private static String nullToEmpty(String value) {
-        return value == null ? "" : value;
+        return value == null ? EMPTY_STRING : value;
     }
 }

@@ -7,9 +7,9 @@ app:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     enabled: ${KAFKA_ENABLED:true}
     consumer:
-      auto-offset-reset: earliest
+      auto-offset-reset: latest
       enable-auto-commit: false
-      group-id: bank-transaction-events
+      group-id: ${app.name}
       bad-processing-attempts: 3
       bad-processing-attempts-timeout: PT1S
     producer:
@@ -31,6 +31,7 @@ spring:
     name: ${app.name}
   datasource:
     url: jdbc:postgresql://localhost:5430/atm_ms_db?currentSchema=bank
+    # todo rework with validation
     username: usr
     password: pwd
   flyway:

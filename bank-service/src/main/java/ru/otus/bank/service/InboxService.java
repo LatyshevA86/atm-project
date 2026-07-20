@@ -1,8 +1,7 @@
 package ru.otus.bank.service;
 
 import java.sql.SQLException;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
+import java.time.OffsetDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -26,7 +25,7 @@ public class InboxService {
             inboxMessageRepository.save(InboxMessage.builder()
                     .eventId(eventId)
                     .topic(topic)
-                    .processedAt(LocalDateTime.now(ZoneId.systemDefault()))
+                    .processedAt(OffsetDateTime.now())
                     .build());
             return true;
         } catch (RuntimeException ex) {

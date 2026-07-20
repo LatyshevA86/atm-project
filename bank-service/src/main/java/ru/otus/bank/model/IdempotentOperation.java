@@ -1,6 +1,7 @@
 package ru.otus.bank.model;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -53,7 +54,7 @@ public class IdempotentOperation implements Persistable<String> {
     private String responseStatus;
 
     @Column("created_at")
-    private LocalDateTime createdAt;
+    private OffsetDateTime createdAt;
 
     @Override
     public String getId() {

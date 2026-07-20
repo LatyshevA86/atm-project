@@ -1,7 +1,8 @@
 package ru.otus.atmservice.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+
 import java.time.OffsetDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +15,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import ru.otus.atmservice.model.OutboxMessage;
 import ru.otus.atmservice.repository.OutboxMessageRepository;
+import ru.otus.atmservice.utils.JsonUtils;
+
+import static ru.otus.atmservice.constants.OutboxConstants.TRANSACTION_ID;
 
 @Slf4j
 @Component
@@ -24,11 +28,12 @@ public class OutboxPublisher {
 
     private final OutboxMessageRepository outboxMessageRepository;
     private final KafkaTemplate<String, String> kafkaTemplate;
-    private final ObjectMapper objectMapper;
+    private final JsonUtils jsonUtils;
 
     @Scheduled(fixedDelayString = "${app.outbox.poll-interval-ms:1000}")
     @Transactional
     public void publishPending() {
+        // todo add records block and read not blocked
         List<OutboxMessage> unpublished = outboxMessageRepository.findUnpublished();
         for (OutboxMessage message : unpublished) {
             try {
@@ -43,9 +48,8 @@ public class OutboxPublisher {
         }
     }
 
-    private String extractTransactionIdKey(String payload) throws Exception {
-        JsonNode node = objectMapper.readTree(payload);
-        JsonNode transactionId = node.get("transactionId");
-        return transactionId == null || transactionId.isNull() ? null : transactionId.asText();
+    private String extractTransactionIdKey(String payload) throws JsonProcessingException {
+        JsonNode node = jsonUtils.readValueWithException(payload);
+        return node.get(TRANSACTION_ID).asText();
     }
 }

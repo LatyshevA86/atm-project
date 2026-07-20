@@ -1,6 +1,7 @@
 package ru.otus.bank.model;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -31,7 +32,7 @@ public class InboxMessage implements Persistable<String> {
     private String topic;
 
     @Column("processed_at")
-    private LocalDateTime processedAt;
+    private OffsetDateTime processedAt;
 
     @Override
     public String getId() {

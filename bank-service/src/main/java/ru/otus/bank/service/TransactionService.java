@@ -1,16 +1,16 @@
 package ru.otus.bank.service;
 
-import java.time.LocalDateTime;
-import java.time.ZoneId;
+import java.time.OffsetDateTime;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import ru.otus.bank.enumerator.TransactionStatus;
 import ru.otus.bank.enumerator.TransactionType;
 import ru.otus.bank.mapper.DtoMapper;
 import ru.otus.bank.model.Transaction;
 import ru.otus.bank.repository.TransactionRepository;
 import ru.otus.common.dto.TransactionDto;
+
+import static ru.otus.bank.enumerator.TransactionStatus.PENDING_CONFIRMATION;
 
 @Service
 @RequiredArgsConstructor
@@ -20,12 +20,12 @@ public class TransactionService {
     private final DtoMapper dtoMapper;
 
     public Transaction savePending(Long accountId, TransactionType type, long amount) {
-        LocalDateTime now = LocalDateTime.now(ZoneId.systemDefault());
+        OffsetDateTime now = OffsetDateTime.now();
         Transaction transaction = Transaction.builder()
                 .accountId(accountId)
                 .type(type)
                 .amount(amount)
-                .status(TransactionStatus.PENDING_CONFIRMATION)
+                .status(PENDING_CONFIRMATION)
                 .createdAt(now)
                 .updatedAt(now)
                 .build();
