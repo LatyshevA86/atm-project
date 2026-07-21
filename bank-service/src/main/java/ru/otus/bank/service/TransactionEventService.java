@@ -23,17 +23,11 @@ import static ru.otus.bank.enumerator.TransactionType.DEBIT;
 @RequiredArgsConstructor
 public class TransactionEventService {
 
-    private final InboxService inboxService;
     private final TransactionRepository transactionRepository;
     private final AccountRepository accountRepository;
 
     @Transactional
-    public void handleConfirmed(String topic, TransactionConfirmedEvent event) {
-        if (!inboxService.tryRegister(event.eventId(), topic)) {
-            log.debug("Duplicate confirmed event skipped: {}", event.eventId());
-            return;
-        }
-        // todo block record
+    public void handleConfirmed(TransactionConfirmedEvent event) {
         Transaction transaction = transactionRepository.findById(event.transactionId()).orElse(null);
         if (transaction == null) {
             log.warn("Confirmed event for unknown transactionId={}", event.transactionId());
@@ -43,7 +37,6 @@ public class TransactionEventService {
             log.debug("Transaction {} already in status {}", transaction.getId(), transaction.getStatus());
             return;
         }
-        // todo block record
         Account account = accountRepository
                 .findById(transaction.getAccountId())
                 .orElseThrow(() -> new IllegalStateException("Account not found: " + transaction.getAccountId()));
@@ -60,12 +53,7 @@ public class TransactionEventService {
     }
 
     @Transactional
-    public void handleError(String topic, TransactionErrorEvent event) {
-        if (!inboxService.tryRegister(event.eventId(), topic)) {
-            log.debug("Duplicate error event skipped: {}", event.eventId());
-            return;
-        }
-        // todo block record
+    public void handleError(TransactionErrorEvent event) {
         Transaction transaction = transactionRepository.findById(event.transactionId()).orElse(null);
         if (transaction == null) {
             log.warn("Error event for unknown transactionId={}", event.transactionId());
@@ -76,7 +64,6 @@ public class TransactionEventService {
             return;
         }
         if (transaction.getType() == DEBIT) {
-            // todo block record
             Account account = accountRepository
                     .findById(transaction.getAccountId())
                     .orElseThrow(() -> new IllegalStateException("Account not found: " + transaction.getAccountId()));

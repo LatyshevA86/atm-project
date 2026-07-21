@@ -22,6 +22,9 @@ app:
     topics:
       transaction-confirmed-events: ${KAFKA_TOPICS_TRANSACTION_CONFIRMED_EVENTS:ATM_TRANSACTION_CONFIRMED_EVENTS}
       transaction-errors-events: ${KAFKA_TOPICS_TRANSACTION_ERRORS_EVENTS:ATM_TRANSACTION_ERRORS_EVENTS}
+  inbox:
+    enabled: ${INBOX_ENABLED:true}
+    poll-interval-ms: ${APP_INBOX_POLL_INTERVAL_MS:1000}
 
 server:
   port: ${app.server-port}

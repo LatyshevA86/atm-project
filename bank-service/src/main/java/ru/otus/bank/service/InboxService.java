@@ -17,7 +17,7 @@ public class InboxService {
     private final InboxMessageRepository inboxMessageRepository;
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public boolean tryRegister(String eventId, String topic) {
+    public boolean registerIfNew(String eventId, String topic, String payload) {
         if (inboxMessageRepository.existsById(eventId)) {
             return false;
         }
@@ -25,7 +25,9 @@ public class InboxService {
             inboxMessageRepository.save(InboxMessage.builder()
                     .eventId(eventId)
                     .topic(topic)
-                    .processedAt(OffsetDateTime.now())
+                    .payload(payload)
+                    .createdAt(OffsetDateTime.now())
+                    .processedAt(null)
                     .build());
             return true;
         } catch (RuntimeException ex) {

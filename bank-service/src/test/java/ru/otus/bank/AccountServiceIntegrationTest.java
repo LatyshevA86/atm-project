@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import ru.otus.bank.model.Account;
-import ru.otus.common.constants.KafkaTopicConstants;
 import ru.otus.common.constants.TransactionStatusConstants;
 import ru.otus.common.dto.AccountDto;
 import ru.otus.common.dto.OperationRequest;
@@ -33,7 +32,6 @@ class AccountServiceIntegrationTest extends AbstractIntegrationTest {
         assertThat(heldAmount(account.id())).isEqualTo(5000);
 
         transactionEventService.handleConfirmed(
-                KafkaTopicConstants.ATM_TRANSACTION_CONFIRMED_EVENTS,
                 TransactionConfirmedEvent.builder()
                         .eventId(UUID.randomUUID().toString())
                         .transactionId(debitResponse.transactionId())
@@ -58,7 +56,6 @@ class AccountServiceIntegrationTest extends AbstractIntegrationTest {
         assertThat(creditResponse.status()).isEqualTo(TransactionStatusConstants.PENDING_CONFIRMATION);
 
         transactionEventService.handleConfirmed(
-                KafkaTopicConstants.ATM_TRANSACTION_CONFIRMED_EVENTS,
                 TransactionConfirmedEvent.builder()
                         .eventId(UUID.randomUUID().toString())
                         .transactionId(creditResponse.transactionId())

@@ -1,7 +1,6 @@
 package ru.otus.bank.model;
 
 import java.time.OffsetDateTime;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -30,6 +29,11 @@ public class InboxMessage implements Persistable<String> {
     private boolean isNew = true;
 
     private String topic;
+
+    private String payload;
+
+    @Column("created_at")
+    private OffsetDateTime createdAt;
 
     @Column("processed_at")
     private OffsetDateTime processedAt;

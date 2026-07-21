@@ -15,6 +15,10 @@ public record ApplicationProperties(
 
     @Valid
     @NotNull
-    KafkaProperties kafka
+    KafkaProperties kafka,
+
+    @Valid
+    @NotNull
+    InboxProperties inbox
 ) {
 }

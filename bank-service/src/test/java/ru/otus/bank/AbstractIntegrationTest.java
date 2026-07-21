@@ -45,6 +45,7 @@ public abstract class AbstractIntegrationTest {
         registry.add("spring.flyway.schemas", () -> "bank");
         registry.add("spring.flyway.default-schema", () -> "bank");
         registry.add("app.kafka.enabled", () -> "false");
+        registry.add("spring.task.scheduling.enabled", () -> "false");
     }
 
     @BeforeEach

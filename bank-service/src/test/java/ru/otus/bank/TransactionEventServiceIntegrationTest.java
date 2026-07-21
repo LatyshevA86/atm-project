@@ -8,7 +8,6 @@ import ru.otus.bank.enumerator.TransactionStatus;
 import ru.otus.bank.model.Account;
 import ru.otus.bank.model.Transaction;
 import ru.otus.bank.repository.TransactionRepository;
-import ru.otus.common.constants.KafkaTopicConstants;
 import ru.otus.common.dto.AccountDto;
 import ru.otus.common.dto.OperationRequest;
 import ru.otus.common.dto.OperationResponse;
@@ -40,8 +39,8 @@ class TransactionEventServiceIntegrationTest extends AbstractIntegrationTest {
                 .occurredAt("2026-07-19T12:00:00Z")
                 .build();
 
-        transactionEventService.handleConfirmed(KafkaTopicConstants.ATM_TRANSACTION_CONFIRMED_EVENTS, event);
-        transactionEventService.handleConfirmed(KafkaTopicConstants.ATM_TRANSACTION_CONFIRMED_EVENTS, event);
+        transactionEventService.handleConfirmed(event);
+        transactionEventService.handleConfirmed(event);
 
         assertThat(accountService.getAccount(account.id()).balance()).isEqualTo(initial - 2000);
         assertThat(heldAmount(account.id())).isZero();
@@ -60,7 +59,6 @@ class TransactionEventServiceIntegrationTest extends AbstractIntegrationTest {
         assertThat(heldAmount(account.id())).isEqualTo(1500);
 
         transactionEventService.handleError(
-                KafkaTopicConstants.ATM_TRANSACTION_ERRORS_EVENTS,
                 TransactionErrorEvent.builder()
                         .eventId(UUID.randomUUID().toString())
                         .transactionId(debit.transactionId())
