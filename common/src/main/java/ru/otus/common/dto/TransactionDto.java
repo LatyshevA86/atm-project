@@ -19,6 +19,9 @@ public record TransactionDto(
     @Schema(description = "Сумма в копейках", example = "5000")
     long amount,
 
+    @Schema(description = "Статус транзакции", example = "PENDING_CONFIRMATION")
+    String status,
+
     @Schema(description = "Дата и время создания", example = "2026-06-29T12:00:00")
     String createdAt
 ) {

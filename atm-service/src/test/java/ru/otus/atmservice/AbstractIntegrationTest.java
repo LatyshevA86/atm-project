@@ -55,6 +55,10 @@ public abstract class AbstractIntegrationTest {
         registry.add("app.retry.initial-interval", () -> "10ms");
         registry.add("app.retry.multiplier", () -> "2.0");
         registry.add("app.retry.max-interval", () -> "50ms");
+        registry.add("app.kafka.enabled", () -> "false");
+        registry.add("app.outbox.enabled", () -> "false");
+        registry.add("app.outbox.poll-interval-ms", () -> "60000");
+        registry.add("spring.task.scheduling.enabled", () -> "false");
     }
 
     @BeforeEach

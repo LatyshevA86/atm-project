@@ -19,6 +19,14 @@ public record ApplicationProperties(
 
     @Valid
     @NotNull
-    RetryProperties retry
+    RetryProperties retry,
+
+    @Valid
+    @NotNull
+    OutboxProperties outbox,
+
+    @Valid
+    @NotNull
+    KafkaProperties kafka
 ) {
 }

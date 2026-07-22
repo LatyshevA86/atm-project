@@ -47,15 +47,17 @@ class AtmBusinessServiceTest extends AbstractIntegrationTest {
         when(routingClient.withdraw(eq(1L), eq(2000L), anyString()))
                 .thenReturn(OperationResponse.builder()
                         .success(true)
-                        .balance(8000)
+                        .balance(10000)
                         .message("ok")
+                        .transactionId(1L)
+                        .status("PENDING_CONFIRMATION")
                         .build());
 
         var result = atmBusinessService.withdraw(2000, false);
 
         verify(routingClient).getMyAccount();
         verify(routingClient).withdraw(eq(1L), eq(2000L), anyString());
-        assertThat(result.accountBalance()).isEqualTo(8000);
+        assertThat(result.accountBalance()).isEqualTo(10000);
     }
 
     @Test
@@ -86,8 +88,10 @@ class AtmBusinessServiceTest extends AbstractIntegrationTest {
         when(routingClient.deposit(eq(1L), eq(1000L), anyString()))
                 .thenReturn(OperationResponse.builder()
                         .success(true)
-                        .balance(11000)
+                        .balance(10000)
                         .message("ok")
+                        .transactionId(2L)
+                        .status("PENDING_CONFIRMATION")
                         .build());
 
         atmBusinessService.deposit(banknotes, false);

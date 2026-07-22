@@ -1,13 +1,12 @@
 package ru.otus.atmservice.constants;
 
+import lombok.experimental.UtilityClass;
 import org.springframework.http.HttpStatus;
 
 import java.util.Set;
 
+@UtilityClass
 public final class RetryHttpStatusConstants {
-
-    private RetryHttpStatusConstants() {
-    }
 
     public static Set<Integer> retryableStatuses() {
         return Set.of(

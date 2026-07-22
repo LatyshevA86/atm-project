@@ -14,6 +14,12 @@ public record OperationResponse(
     long balance,
 
     @Schema(description = "Сообщение о результате")
-    String message
+    String message,
+
+    @Schema(description = "Идентификатор транзакции", example = "1")
+    Long transactionId,
+
+    @Schema(description = "Статус транзакции", example = "PENDING_CONFIRMATION")
+    String status
 ) {
 }
