@@ -14,6 +14,12 @@ app:
       account-credit-url: ${APP_INTEGRATION_BANK_ACCOUNT_CREDIT_URL:/api/accounts/{accountId}/credit}
       internal-token: ${APP_INTEGRATION_BANK_INTERNAL_TOKEN:dev-internal-token}
 
+  retry:
+    max-attempts: ${APP_RETRY_MAX_ATTEMPTS:3}
+    initial-interval: ${APP_RETRY_INITIAL_INTERVAL:200ms}
+    multiplier: ${APP_RETRY_MULTIPLIER:2.0}
+    max-interval: ${APP_RETRY_MAX_INTERVAL:2s}
+
 springdoc:
   swagger-ui:
     operations-sorter: method

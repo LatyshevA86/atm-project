@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -56,7 +57,8 @@ public class AtmBusinessService {
         }
         AccountDto account = routingClient.getMyAccount();
         Map<Denomination, Integer> banknotes = atm.withdraw(amount);
-        OperationResponse response = routingClient.withdraw(account.id(), amount);
+        String idempotencyKey = UUID.randomUUID().toString();
+        OperationResponse response = routingClient.withdraw(account.id(), amount, idempotencyKey);
         if (!response.success()) {
             banknotes.forEach(atm::deposit);
             throw new ATMException(response.message());
@@ -87,7 +89,8 @@ public class AtmBusinessService {
                     .build();
         }
         AccountDto account = routingClient.getMyAccount();
-        OperationResponse response = routingClient.deposit(account.id(), amount);
+        String idempotencyKey = UUID.randomUUID().toString();
+        OperationResponse response = routingClient.deposit(account.id(), amount, idempotencyKey);
         if (!response.success()) {
             throw new ATMException(response.message());
         }

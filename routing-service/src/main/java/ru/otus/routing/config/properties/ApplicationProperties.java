@@ -15,6 +15,10 @@ public record ApplicationProperties(
 
     @Valid
     @NotNull
-    IntegrationProperties integration
+    IntegrationProperties integration,
+
+    @Valid
+    @NotNull
+    RetryProperties retry
 ) {
 }

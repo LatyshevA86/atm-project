@@ -3,7 +3,6 @@ app:
   security:
     jwt:
       secret: ${APP_SECURITY_JWT_SECRET:change-me-in-production-min-32-chars}
-      access-token-ttl: ${APP_SECURITY_JWT_ACCESS_TOKEN_TTL:PT1H}
 
   integration:
     auth:
@@ -14,6 +13,12 @@ app:
       accounts-me-url: ${APP_INTEGRATION_ROUTING_ACCOUNTS_ME_URL:/api/accounts/me}
       operations-withdraw-url: ${APP_INTEGRATION_ROUTING_OPERTIONS_WITHDRAW_URL:/api/operations/withdraw}
       operations-deposit-url: ${APP_INTEGRATION_ROUTING_OPERTIONS_DEPOSIT_URL:/api/operations/deposit}
+
+  retry:
+    max-attempts: ${APP_RETRY_MAX_ATTEMPTS:3}
+    initial-interval: ${APP_RETRY_INITIAL_INTERVAL:200ms}
+    multiplier: ${APP_RETRY_MULTIPLIER:2.0}
+    max-interval: ${APP_RETRY_MAX_INTERVAL:2s}
 
 server:
   port: ${app.server-port}
@@ -32,4 +37,3 @@ spring:
 
 jwt:
   secret: ${app.security.jwt.secret}
-  access-token-ttl: ${app.security.jwt.access-token-ttl}

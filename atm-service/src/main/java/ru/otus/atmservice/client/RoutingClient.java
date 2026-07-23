@@ -1,6 +1,7 @@
 package ru.otus.atmservice.client;
 
 import org.springframework.http.HttpHeaders;
+import org.springframework.retry.support.RetryTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -13,51 +14,59 @@ import ru.otus.common.dto.OperationRequest;
 import ru.otus.common.dto.OperationResponse;
 
 import static ru.otus.atmservice.constants.AuthConstants.BEARER_PREFIX;
+import static ru.otus.atmservice.constants.HttpHeaderConstants.IDEMPOTENCY_KEY;
 
 @Component
 public class RoutingClient {
 
     private final RestClient routingRestClient;
     private final RoutingServiceProperties routingProperties;
+    private final RetryTemplate retryTemplate;
 
-    public RoutingClient(RestClient routingRestClient, ApplicationProperties properties) {
+    public RoutingClient(
+            RestClient routingRestClient,
+            ApplicationProperties properties,
+            RetryTemplate retryTemplate) {
         this.routingRestClient = routingRestClient;
         this.routingProperties = properties.integration().routing();
+        this.retryTemplate = retryTemplate;
     }
 
     public AccountDto getMyAccount() {
-        return routingRestClient
+        return retryTemplate.execute(context -> routingRestClient
                 .get()
                 .uri(routingProperties.accountsMeUrl())
                 .header(HttpHeaders.AUTHORIZATION, currentBearerAuth())
                 .retrieve()
-                .body(AccountDto.class);
+                .body(AccountDto.class));
     }
 
-    public OperationResponse withdraw(Long accountId, long amount) {
-        return routingRestClient
+    public OperationResponse withdraw(Long accountId, long amount, String idempotencyKey) {
+        return retryTemplate.execute(context -> routingRestClient
                 .post()
                 .uri(routingProperties.operationsWithdrawUrl())
                 .header(HttpHeaders.AUTHORIZATION, currentBearerAuth())
+                .header(IDEMPOTENCY_KEY, idempotencyKey)
                 .body(OperationRequest.builder()
                         .accountId(accountId)
                         .amount(amount)
                         .build())
                 .retrieve()
-                .body(OperationResponse.class);
+                .body(OperationResponse.class));
     }
 
-    public OperationResponse deposit(Long accountId, long amount) {
-        return routingRestClient
+    public OperationResponse deposit(Long accountId, long amount, String idempotencyKey) {
+        return retryTemplate.execute(context -> routingRestClient
                 .post()
                 .uri(routingProperties.operationsDepositUrl())
                 .header(HttpHeaders.AUTHORIZATION, currentBearerAuth())
+                .header(IDEMPOTENCY_KEY, idempotencyKey)
                 .body(OperationRequest.builder()
                         .accountId(accountId)
                         .amount(amount)
                         .build())
                 .retrieve()
-                .body(OperationResponse.class);
+                .body(OperationResponse.class));
     }
 
     private String currentBearerAuth() {

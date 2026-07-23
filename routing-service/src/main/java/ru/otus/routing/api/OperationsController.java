@@ -1,8 +1,8 @@
 package ru.otus.routing.api;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -18,6 +19,7 @@ import ru.otus.common.dto.AccountDto;
 import ru.otus.common.dto.OperationRequest;
 import ru.otus.common.dto.OperationResponse;
 import ru.otus.routing.client.BankClient;
+import ru.otus.routing.constants.HttpHeaderConstants;
 import ru.otus.routing.security.SecurityUtils;
 import ru.otus.security.AuthenticatedUser;
 
@@ -36,10 +38,8 @@ public class OperationsController {
     private final BankClient bankClient;
 
     @Operation(summary = "Мой счёт", description = "Возвращает счёт текущего пользователя (создаёт при отсутствии)")
-    @ApiResponses({
-            @ApiResponse(responseCode = "401", description = "Не авторизован"),
-            @ApiResponse(responseCode = "403", description = "Администратор не может иметь счёт")
-    })
+    @ApiResponse(responseCode = "401", description = "Не авторизован")
+    @ApiResponse(responseCode = "403", description = "Администратор не может иметь счёт")
     @GetMapping(ACCOUNTS_ME)
     public AccountDto getMyAccount(@AuthenticationPrincipal AuthenticatedUser user) {
         denyIfAdmin(user);
@@ -47,42 +47,46 @@ public class OperationsController {
     }
 
     @Operation(summary = "Снятие наличных", description = "Списание суммы со счёта пользователя")
-    @ApiResponses({
-            @ApiResponse(responseCode = "401", description = "Не авторизован"),
-            @ApiResponse(responseCode = "403", description = "Счёт не принадлежит пользователю или пользователь — администратор")
-    })
+    @ApiResponse(responseCode = "400", description = "Отсутствует или пустой Idempotency-Key")
+    @ApiResponse(responseCode = "401", description = "Не авторизован")
+    @ApiResponse(responseCode = "403", description = "Счёт не принадлежит пользователю или пользователь — администратор")
+    @ApiResponse(responseCode = "409", description = "Конфликт Idempotency-Key")
     @PostMapping(OPERATIONS_WITHDRAW)
     public OperationResponse withdraw(
-            @RequestBody OperationRequest request, @AuthenticationPrincipal AuthenticatedUser user) {
+            @RequestBody OperationRequest request,
+            @Parameter(description = "Ключ идемпотентности операции", required = true)
+            @RequestHeader(HttpHeaderConstants.IDEMPOTENCY_KEY) String idempotencyKey,
+            @AuthenticationPrincipal AuthenticatedUser user) {
         denyIfAdmin(user);
         AccountDto account = getOrCreateAccount(user.id());
         if (!account.id().equals(request.accountId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Account does not belong to user");
         }
-        return bankClient.debit(account.id(), request.amount());
+        return bankClient.debit(account.id(), request.amount(), idempotencyKey);
     }
 
     @Operation(summary = "Внесение наличных", description = "Зачисление суммы на счёт пользователя")
-    @ApiResponses({
-            @ApiResponse(responseCode = "401", description = "Не авторизован"),
-            @ApiResponse(responseCode = "403", description = "Счёт не принадлежит пользователю или пользователь — администратор")
-    })
+    @ApiResponse(responseCode = "400", description = "Отсутствует или пустой Idempotency-Key")
+    @ApiResponse(responseCode = "401", description = "Не авторизован")
+    @ApiResponse(responseCode = "403", description = "Счёт не принадлежит пользователю или пользователь — администратор")
+    @ApiResponse(responseCode = "409", description = "Конфликт Idempotency-Key")
     @PostMapping(OPERATIONS_DEPOSIT)
     public OperationResponse deposit(
-            @RequestBody OperationRequest request, @AuthenticationPrincipal AuthenticatedUser user) {
+            @RequestBody OperationRequest request,
+            @Parameter(description = "Ключ идемпотентности операции", required = true)
+            @RequestHeader(HttpHeaderConstants.IDEMPOTENCY_KEY) String idempotencyKey,
+            @AuthenticationPrincipal AuthenticatedUser user) {
         denyIfAdmin(user);
         AccountDto account = getOrCreateAccount(user.id());
         if (!account.id().equals(request.accountId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Account does not belong to user");
         }
-        return bankClient.credit(account.id(), request.amount());
+        return bankClient.credit(account.id(), request.amount(), idempotencyKey);
     }
 
     @Operation(summary = "Счёт по ID пользователя", description = "Возвращает счёт указанного пользователя (только свой)")
-    @ApiResponses({
-            @ApiResponse(responseCode = "401", description = "Не авторизован"),
-            @ApiResponse(responseCode = "403", description = "Доступ запрещён")
-    })
+    @ApiResponse(responseCode = "401", description = "Не авторизован")
+    @ApiResponse(responseCode = "403", description = "Доступ запрещён")
     @GetMapping(ACCOUNTS_BY_USER)
     public AccountDto getAccountByUser(@PathVariable Long userId, @AuthenticationPrincipal AuthenticatedUser user) {
         denyIfAdmin(user);
