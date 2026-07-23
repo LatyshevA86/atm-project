@@ -1,11 +1,9 @@
 package ru.otus.bank.service;
 
-import java.time.LocalDateTime;
-import java.time.ZoneId;
+import java.time.OffsetDateTime;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import ru.otus.bank.enumerator.TransactionType;
@@ -13,6 +11,11 @@ import ru.otus.bank.mapper.DtoMapper;
 import ru.otus.bank.model.IdempotentOperation;
 import ru.otus.bank.repository.IdempotentOperationRepository;
 import ru.otus.common.dto.OperationResponse;
+
+import static org.springframework.http.HttpStatus.BAD_REQUEST;
+import static org.springframework.http.HttpStatus.CONFLICT;
+import static ru.otus.bank.constants.IdempotencyMessageConstants.KEY_CONFLICT;
+import static ru.otus.bank.constants.IdempotencyMessageConstants.KEY_REQUIRED;
 
 @Service
 @RequiredArgsConstructor
@@ -60,12 +63,12 @@ public class IdempotentOperationService {
         if (matchesFingerprint(stored, accountId, operationType, amount)) {
             return dtoMapper.toOperationResponse(stored);
         }
-        throw new ResponseStatusException(HttpStatus.CONFLICT, "Idempotency key conflict");
+        throw new ResponseStatusException(CONFLICT, KEY_CONFLICT);
     }
 
     private void validateIdempotencyKey(String idempotencyKey) {
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Idempotency-Key is required");
+            throw new ResponseStatusException(BAD_REQUEST, KEY_REQUIRED);
         }
     }
 
@@ -93,7 +96,9 @@ public class IdempotentOperationService {
                 .responseSuccess(response.success())
                 .responseBalance(response.balance())
                 .responseMessage(response.message())
-                .createdAt(LocalDateTime.now(ZoneId.systemDefault()))
+                .responseTransactionId(response.transactionId())
+                .responseStatus(response.status())
+                .createdAt(OffsetDateTime.now())
                 .build();
         idempotentOperationRepository.save(operation);
     }

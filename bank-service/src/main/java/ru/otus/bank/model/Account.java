@@ -24,5 +24,10 @@ public class Account {
     private Long userId;
 
     private long balance;
+
+    @Column("held_amount")
+    @Builder.Default
+    private long heldAmount = 0;
+
     private String currency;
 }

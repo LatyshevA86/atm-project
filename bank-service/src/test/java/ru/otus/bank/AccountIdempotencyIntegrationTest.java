@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import ru.otus.bank.model.Account;
 import ru.otus.common.dto.AccountDto;
 import ru.otus.common.dto.OperationRequest;
 import ru.otus.common.dto.OperationResponse;
@@ -14,9 +15,10 @@ import ru.otus.common.dto.OperationResponse;
 class AccountIdempotencyIntegrationTest extends AbstractIntegrationTest {
 
     @Test
-    void debitWithSameKeyIsReplayedWithoutDoubleCharge() {
+    void debitWithSameKeyIsReplayedWithoutDoubleHold() {
         AccountDto account = accountService.getAccountByUserId(1L);
         long initial = account.balance();
+        long initialHeld = heldAmount(account.id());
         String key = "idem-debit-replay-" + UUID.randomUUID();
         var request = OperationRequest.builder()
                 .accountId(account.id())
@@ -27,7 +29,8 @@ class AccountIdempotencyIntegrationTest extends AbstractIntegrationTest {
         OperationResponse second = accountService.debit(account.id(), request, key);
 
         assertThat(second).isEqualTo(first);
-        assertThat(accountService.getAccount(account.id()).balance()).isEqualTo(initial - 1000);
+        assertThat(accountService.getAccount(account.id()).balance()).isEqualTo(initial);
+        assertThat(heldAmount(account.id())).isEqualTo(initialHeld + 1000);
     }
 
     @Test
@@ -98,5 +101,10 @@ class AccountIdempotencyIntegrationTest extends AbstractIntegrationTest {
         assertThat(first.success()).isFalse();
         assertThat(second).isEqualTo(first);
         assertThat(accountService.getAccount(account.id()).balance()).isEqualTo(balance);
+    }
+
+    private long heldAmount(Long accountId) {
+        Account entity = accountRepository.findById(accountId).orElseThrow();
+        return entity.getHeldAmount();
     }
 }
