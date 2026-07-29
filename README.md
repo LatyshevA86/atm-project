@@ -4,6 +4,22 @@
 Микросервисный прототип банкомата.
 
 ## Архитектура
+
+```mermaid
+flowchart LR
+    Browser -->|Form Login / UI| AtmService
+    AtmService -->|POST /api/auth/token| AuthService
+    AtmService -->|Bearer JWT| RoutingService
+    RoutingService -->|X-Internal-Token| BankService
+    AtmService -->|outbox| Kafka
+    Kafka -->|inbox| BankService
+    AtmService --> AtmDB[(atm)]
+    AuthService --> AuthDB[(auth)]
+    BankService --> BankDB[(bank)]
+```
+
+Порядок операции снятия/внесения: **HTTP** (debit/credit, статус `PENDING_CONFIRMATION`) → **касса ATM** → **Kafka-событие** (подтверждение или ошибка) → финализация в bank (`COMPLETED` / `ERROR`).
+
 ## Модули
 
 - `atm-core` — доменная логика банкомата
